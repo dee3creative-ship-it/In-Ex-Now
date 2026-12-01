@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In · Ex · Now</title>
+<meta name="description" content="Spin for a guided breathwork session, or browse sessions from several teachers by length, intensity and what they help with.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and calm: a practice tool, not a product pitch
+   IDEA a printed studio timetable: paper, black ink, one ultramarine stamp, ruled lines
+   PICTURE the wheel in Spin; the ruled session list in Library
+   COLOUR paper #f6f6f3, ink #16171a, ultramarine #2b3cc0, teachers in printing-ink tones; night is the same at #111214
+   TYPE Newsreader for names, titles and the hub; Hanken Grotesk for everything else, 16px
+   LAYOUT filters left, wheel or list right from 880px; one column on phones, filters folded while browsing */
+:root {
+  color-scheme: light;
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --surface-2: #ecece7;
+  --line: #d9d8d1;
+  --text: #16171a;
+  --muted: #63646b;
+  --accent: #2b3cc0;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(43, 60, 192, .07);
+  --accent-edge: #2b3cc0;
+  --seg-a: #e9e8e2;
+  --seg-b: #e1e0d9;
+  --radius: 6px;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111214;
+    --surface: #18191c;
+    --surface-2: #202125;
+    --line: #2d2e33;
+    --text: #ecebe6;
+    --muted: #9d9ea6;
+    --accent: #9aa6ff;
+    --accent-ink: #0e1236;
+    --accent-soft: rgba(154, 166, 255, .1);
+    --accent-edge: #9aa6ff;
+    --seg-a: #1c1d21;
+    --seg-b: #232428;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #18191c;
+  --surface-2: #202125;
+  --line: #2d2e33;
+  --text: #ecebe6;
+  --muted: #9d9ea6;
+  --accent: #9aa6ff;
+  --accent-ink: #0e1236;
+  --accent-soft: rgba(154, 166, 255, .1);
+  --accent-edge: #9aa6ff;
+  --seg-a: #1c1d21;
+  --seg-b: #232428;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 16px/1.55 "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 28px max(5vw, 16px, env(safe-area-inset-right, 0px)) 56px max(5vw, 16px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+button, a, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app { max-width: 1080px; margin: 0 auto; }
+
+/* Header */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--text); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand h1 { margin: 0; font: 500 clamp(32px, 6vw, 44px)/1.05 var(--serif); letter-spacing: -0.02em; }
+.brand .tag { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.brand-mark { width: 34px; height: 34px; color: var(--accent); flex: none; align-self: flex-start; margin-top: 4px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  background: none; display: grid; place-items: center; color: var(--muted); flex: none;
+}
+.icon-btn[aria-pressed="true"] { color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* Spin / Library tabs */
+.views { display: flex; gap: 28px; margin: 0 0 32px; border-bottom: 1px solid var(--line); }
+.views button {
+  position: relative; padding: 14px 0 12px; border: 0; background: none; color: var(--muted);
+  font-weight: 600; font-size: 15.5px;
+}
+.views button[aria-selected="true"] { color: var(--text); }
+.views button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+
+/* Stage */
+.stage { display: grid; gap: 32px; }
+.stage > * { min-width: 0; }
+@media (min-width: 880px) {
+  .stage { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 64px; align-items: start; }
+  .wheel-col { position: sticky; top: 24px; }
+}
+.group { padding: 0 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
+.group:last-child { border-bottom: 0; margin-bottom: 0; }
+.group h2 { margin: 0 0 12px; font: 600 14px/1.3 "Hanken Grotesk", system-ui, sans-serif; }
+.hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+/* Lengths */
+.times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.time {
+  border: 0; border-left: 1px solid var(--line); background: var(--surface);
+  padding: 14px 8px 12px; text-align: center; display: grid; gap: 3px;
+  transition: background-color .2s, color .2s;
+}
+.time:first-child { border-left: 0; }
+.time b { font: 500 30px/1 var(--serif); letter-spacing: -0.02em; }
+.time b span { font: 500 13px/1 "Hanken Grotesk", system-ui, sans-serif; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+.time em { font-style: normal; color: var(--muted); font-size: 12.5px; }
+.time[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.time[aria-pressed="true"] b span, .time[aria-pressed="true"] em { color: inherit; opacity: .75; }
+.times.nudge { animation: nudge .6s ease-in-out; }
+@keyframes nudge { 30%, 80% { border-color: var(--accent); } 60% { border-color: var(--line); } }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface);
+  font-weight: 500; font-size: 14px; line-height: 1.2; color: var(--muted);
+  transition: border-color .2s, color .2s;
+}
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.chips.some .chip[aria-pressed="false"] .dot { opacity: .35; }
+.lung { width: 20px; height: 20px; flex: none; color: currentColor; }
+.lung .fill { fill: var(--accent); }
+.chip[aria-pressed="false"] .lung .fill { fill: var(--muted); opacity: .45; }
+
+/* Wheel */
+.wheel-col { display: grid; justify-items: center; gap: 14px; }
+.wheel { position: relative; width: min(100%, 460px); aspect-ratio: 1; }
+.wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.seg path { transition: opacity .35s; }
+.seg.dim path { opacity: .28; }
+.seg.dim text { opacity: .5; }
+.seg.win path { stroke: var(--text); stroke-width: 3; }
+.seg-name { fill: #ffffff; font-family: "Hanken Grotesk", system-ui, sans-serif; font-weight: 600; }
+.seg-min { fill: rgba(255, 255, 255, .8); font-family: "Hanken Grotesk", system-ui, sans-serif; font-weight: 500; font-size: 11.5px; }
+.peg { fill: var(--bg); }
+.rim { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.rim-in { display: none; }
+.pointer path { fill: var(--accent); stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; }
+.hub {
+  position: absolute; left: 50%; top: 50%; width: 25%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 0; background: var(--text); color: var(--bg);
+  font: 500 clamp(18px, 5vw, 24px)/1.05 var(--serif); letter-spacing: -0.01em;
+  box-shadow: 0 0 0 6px var(--bg);
+  display: grid; place-items: center; padding: 6px; text-align: center;
+}
+.hub:disabled { background: var(--surface-2); color: var(--muted); font: 500 12.5px/1.25 "Hanken Grotesk", system-ui, sans-serif; }
+.cue { margin: 4px 0 0; min-height: 1.5em; font: 400 italic 19px/1.4 var(--serif); color: var(--text); text-align: center; }
+.count { margin: -6px 0 0; color: var(--muted); font-size: 13.5px; text-align: center; min-height: 1.3em; }
+
+/* Result */
+.card { width: min(100%, 460px); border-top: 1px solid var(--text); padding: 16px 0 4px; display: grid; gap: 10px; }
+.card.enter { animation: rise .35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.who { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.who .dot { width: 9px; height: 9px; border-radius: 50%; }
+.card h3, .now h2 { margin: 0; font: 500 24px/1.2 var(--serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.meta { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 14.5px; flex-wrap: wrap; }
+.meta .lvl { display: inline-flex; align-items: center; gap: 6px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 11px 20px;
+  border-radius: var(--radius); font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
+.btn.ghost:hover { border-color: var(--text); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; font-weight: 500; line-height: 1.5; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.link {
+  background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; font-size: 13.5px;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+
+/* Filters fold away on phones while browsing */
+.ftoggle { display: none; }
+@media (max-width: 879px) {
+  body.lib .ftoggle {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-weight: 600; text-align: left;
+  }
+  body.lib .ftoggle em { font-style: normal; color: var(--muted); font-weight: 500; font-size: 13.5px; flex: 1; }
+  body.lib .ftoggle i { width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin: 0 4px 4px 0; transition: transform .2s; }
+  body.lib .filters:not(.folded) .ftoggle { margin-bottom: 20px; }
+  body.lib .filters:not(.folded) .ftoggle i { transform: rotate(-135deg); margin-bottom: -2px; }
+  body.lib .filters.folded .group { display: none; }
+}
+@media (min-width: 880px) {
+  body.lib .filters { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 8px; }
+}
+
+/* Library */
+.lib { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.lib-tools { display: grid; gap: 14px; }
+.search { position: relative; display: block; }
+.search svg { position: absolute; left: 0; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input {
+  width: 100%; height: 48px; padding: 0 0 0 30px; border: 0; border-bottom: 1px solid var(--text); border-radius: 0;
+  background: none; color: var(--text); font-size: 17px;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+.groupby { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 14px; }
+.groupby > span { margin-right: -4px; }
+.groupby button { padding: 6px 0; border: 0; background: none; color: var(--muted); font-weight: 500; border-bottom: 1.5px solid transparent; }
+.groupby button:hover { color: var(--text); }
+.groupby button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.lib-count { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13.5px; }
+.groups { display: grid; border-top: 1px solid var(--text); }
+details.grp { border-bottom: 1px solid var(--line); }
+.grp summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 2px; }
+.grp summary::-webkit-details-marker { display: none; }
+.grp summary:hover .gname { color: var(--accent); }
+.gmark { width: 22px; display: grid; place-items: center; flex: none; }
+.gmark .dot { width: 11px; height: 11px; border-radius: 50%; }
+.gmark .lung { width: 22px; height: 22px; }
+.gname { flex: 1; min-width: 0; font: 500 21px/1.2 var(--serif); letter-spacing: -0.01em; transition: color .15s; }
+.gname small { display: block; margin-top: 3px; font: 400 13.5px/1.35 "Hanken Grotesk", system-ui, sans-serif; color: var(--muted); letter-spacing: 0; }
+.gcount { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chev { width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin: 0 4px 4px 2px; transition: transform .2s; flex: none; }
+.grp[open] .chev { transform: rotate(-135deg); margin-bottom: -2px; }
+.grp ul { list-style: none; margin: 0 0 10px; padding: 0; }
+.grp li + li .row { border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 13px 2px 13px 36px; color: inherit; text-decoration: none; }
+.row:hover .row-title { color: var(--accent); }
+.row-main { min-width: 0; }
+.row-title { display: block; font-weight: 500; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; transition: color .15s; }
+.row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; color: var(--muted); font-size: 13px; }
+.row-who { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.row-who .dot { width: 8px; height: 8px; border-radius: 50%; }
+.row-side { display: grid; justify-items: end; gap: 5px; color: var(--muted); }
+.row-side b { font: 500 20px/1 var(--serif); color: var(--text); white-space: nowrap; }
+.row-side b span { font: 500 12px/1 "Hanken Grotesk", system-ui, sans-serif; color: var(--muted); margin-left: 2px; }
+.row-side .lung { width: 18px; height: 18px; }
+@media (max-width: 560px) { .row { padding-left: 2px; } }
+.lib-empty { display: grid; justify-items: start; gap: 12px; padding: 24px 0; border-top: 1px solid var(--text); }
+.lib-empty p { margin: 0; color: var(--muted); }
+
+/* Focus mode */
+.focus { max-width: 900px; margin: 0 auto; display: grid; gap: 20px; padding-top: 4px; }
+.now { display: grid; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--text); }
+.now h2 { font-size: clamp(24px, 4vw, 32px); }
+.player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #000; }
+.player iframe, .player > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.veil {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center;
+  background: rgba(12, 12, 14, .94); color: #ecebe6; padding: 20px; z-index: 2;
+}
+.veil p { margin: 0; font: 500 21px/1.35 var(--serif); max-width: 30ch; }
+.veil .btn.ghost { color: #ecebe6; border-color: rgba(236, 235, 230, .4); }
+.focus .actions { margin-top: 0; }
+.outnote { color: var(--muted); font-size: 14px; margin: 0; }
+.outnote a { color: var(--accent); }
+
+.foot { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.foot p { margin: 2px 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="bw-lobes">
+      <path d="M10.2 8.6C7.4 7 4.3 9.3 3.7 13.6c-.6 4.4.8 7.1 3.9 6.8 2.1-.2 2.6-1.9 2.6-4.3z"/>
+      <path d="M13.8 8.6c2.8-1.6 5.9.7 6.5 5 .6 4.4-.8 7.1-3.9 6.8-2.1-.2-2.6-1.9-2.6-4.3z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<main class="app">
+  <header class="top" id="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="5.5" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1 aria-label="In, Ex, Now">In · Ex · Now</h1>
+        <p class="tag">Spin for a session, or browse the library.</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="sound" type="button" aria-pressed="true" aria-label="Wheel sound" title="Wheel sound"></button>
+  </header>
+
+  <div class="views" role="tablist" aria-label="How to pick a session" id="views">
+    <button type="button" role="tab" id="tabSpin" aria-controls="wheelCol" aria-selected="true">
+      Spin the wheel
+    </button>
+    <button type="button" role="tab" id="tabLib" aria-controls="library" aria-selected="false">
+      Browse library
+    </button>
+  </div>
+
+  <div class="stage" id="stage">
+    <section class="filters folded" id="filters" aria-label="Filters">
+      <button class="ftoggle" id="fToggle" type="button" aria-expanded="false">Filters <em id="fState"></em><i aria-hidden="true"></i></button>
+      <div class="group">
+        <h2>How long do you have?</h2>
+        <div class="times" id="times"></div>
+        <p class="hint" id="timeHint" hidden>Tap a picked length again to see every length.</p>
+      </div>
+      <div class="group">
+        <h2>Intensity</h2>
+        <div class="chips" id="levels"></div>
+        <p class="hint">Levels are a best guess from length, rounds and breath holds.</p>
+      </div>
+      <div class="group">
+        <h2>Good for</h2>
+        <div class="chips" id="tags"></div>
+      </div>
+      <div class="group">
+        <h2>Who's guiding</h2>
+        <div class="chips" id="chans"></div>
+      </div>
+    </section>
+
+    <section class="lib" id="library" role="tabpanel" aria-labelledby="tabLib" hidden>
+      <div class="lib-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+          <span class="sr">Search sessions</span>
+          <input id="q" type="search" placeholder="Search titles, teachers or tags" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="groupby" id="groupBy" role="group" aria-label="Group sessions by"><span>Group by</span></div>
+      </div>
+      <p class="lib-count" id="libCount" aria-live="polite"></p>
+      <div class="groups" id="libGroups"></div>
+      <div class="lib-empty" id="libEmpty" hidden>
+        <p>Nothing matches those filters.</p>
+        <button class="btn ghost" id="clearEmpty" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="wheel-col" id="wheelCol" role="tabpanel" aria-labelledby="tabSpin">
+      <div class="wheel">
+        <svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Breathwork wheel">
+          <circle class="rim" r="181"/>
+          <g id="rot"></g>
+          <circle class="rim-in" r="176"/>
+          <g class="pointer" id="pointer"><path d="M0 -150 L-14 -186 Q0 -199 14 -186 Z"/></g>
+        </svg>
+        <button class="hub" id="spin" type="button" disabled>Pick a time</button>
+      </div>
+      <p class="cue" id="cue" aria-live="polite">Pick how long you have, then spin.</p>
+      <p class="count"><span id="count"></span> <button class="link" id="toLib" type="button" hidden>See the list</button></p>
+      <article class="card" id="result" hidden aria-live="polite">
+        <div class="who"><span class="dot" id="rDot"></span><span id="rWho"></span></div>
+        <h3 id="rTitle"></h3>
+        <div class="meta"><span id="rLen"></span><span class="lvl" id="rLvl"></span></div>
+        <div class="pills" id="rTags"></div>
+        <div class="actions">
+          <a class="btn primary" id="start" href="#" role="button">Start session</a>
+          <button class="btn ghost" id="again" type="button">Spin again</button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <section class="focus" id="focus" hidden aria-label="Now playing">
+    <div class="now">
+      <div class="who"><span class="dot" id="fDot"></span><span id="fWho"></span></div>
+      <h2 id="fTitle"></h2>
+      <div class="meta"><span id="fLen"></span><span class="lvl" id="fLvl"></span></div>
+    </div>
+    <div class="player" id="player" hidden></div>
+    <p class="outnote" id="outnote" hidden>Your session is playing on YouTube in a new tab. <a id="reopen" href="#" target="_blank" rel="noopener">Open it again</a></p>
+    <div class="actions">
+      <button class="btn primary" id="focusAgain" type="button">Spin again</button>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<script>
+{
+  // true: play inside the page (youtube-nocookie, rel=0, our own end screen).
+  // false: link out to YouTube in a new tab.
+  const EMBED = true;
+
+  const BUCKETS = [
+    { id: "15", big: "15", sub: "up to 22 min", test: s => s < 1350 },
+    { id: "30", big: "30", sub: "23 to 37 min", test: s => s >= 1350 && s < 2250 },
+    { id: "45", big: "45+", sub: "38 min or more", test: s => s >= 2250 },
+  ];
+  const LEVELS = [
+    { id: "beginner", label: "Beginner", fill: 1 / 3 },
+    { id: "intermediate", label: "Intermediate", fill: 2 / 3 },
+    { id: "experienced", label: "Experienced", fill: 1 },
+  ];
+  // printing-ink tones; each holds white type on paper and at night
+  const COLORS = {
+    sandy: "#4d6a45", wimhof: "#2c5a7d", maher: "#8a5a1f", beats: "#5c4180",
+    othership: "#9c4430", coomer: "#2c6b66", schoolofbreath: "#69672a",
+    bharti: "#8c3a5c",
+  };
+  const SPARE = ["#4b5163", "#6b5440", "#3f6460", "#634260"];
+  const NS = "http://www.w3.org/2000/svg";
+  const R = 176;
+  const MAX_SEGS = 12, MIN_SEGS = 6, RECENT = 5;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("bw." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("bw." + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+
+  let cat = null;
+  const chInfo = {};
+  const GROUP_BY = [
+    { id: "ch", label: "Teacher" },
+    { id: "len", label: "Length" },
+    { id: "level", label: "Intensity" },
+    { id: "tag", label: "Good for" },
+  ];
+  const state = {
+    time: null,
+    levels: new Set(store.get("levels", LEVELS.map(l => l.id))),
+    chans: new Set(),
+    tags: new Set(),
+    view: store.get("view", "spin") === "library" ? "library" : "spin",
+    groupBy: store.get("groupBy", "ch"),
+    query: "",
+    sound: store.get("sound", true) !== false,
+    recent: store.get("recent", []),
+  };
+  if (!Array.isArray(state.recent)) state.recent = [];
+  if (!GROUP_BY.some(g => g.id === state.groupBy)) state.groupBy = "ch";
+  let segs = [], fresh = false, spinning = false, angle = 0, flick = 0, current = null, player = null;
+  let focusFrom = "spin", savedY = 0;
+  const openGroups = {};   // what the person opened or closed in the library, per grouping
+
+  // ---------- helpers ----------
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function mod(x) { return ((x % 360) + 360) % 360; }
+  function minutes(v) { return (v.approx ? "about " : "") + Math.max(1, Math.round(v.sec / 60)) + " min"; }
+  function shortMin(v) { return (v.approx ? "~" : "") + Math.max(1, Math.round(v.sec / 60)) + " min"; }
+  function colorFor(ch) { return chInfo[ch] ? chInfo[ch].color : SPARE[0]; }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function lung(fill) {
+    const s = svgEl("svg", { viewBox: "0 0 24 24", class: "lung", "aria-hidden": "true" });
+    svgEl("rect", { class: "fill", x: 0, y: (20.7 - 12.6 * fill).toFixed(2), width: 24, height: 24, "clip-path": "url(#bw-lobes)" }, s);
+    const g = svgEl("g", { fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, s);
+    svgEl("path", { d: "M10.2 8.6C7.4 7 4.3 9.3 3.7 13.6c-.6 4.4.8 7.1 3.9 6.8 2.1-.2 2.6-1.9 2.6-4.3z" }, g);
+    svgEl("path", { d: "M13.8 8.6c2.8-1.6 5.9.7 6.5 5 .6 4.4-.8 7.1-3.9 6.8-2.1-.2-2.6-1.9-2.6-4.3z" }, g);
+    svgEl("path", { d: "M12 3.4v6.4M12 9.8l-1.9 1.7M12 9.8l1.9 1.7" }, g);
+    return s;
+  }
+  function levelOf(id) { return LEVELS.find(l => l.id === id) || LEVELS[1]; }
+  function watchUrl(v) { return "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id); }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function tagInfo(id) { return (cat.tags || []).find(t => t.id === id) || { id, label: id, note: "" }; }
+  function chanItems() { return cat.channels.map(c => ({ id: c.id, label: c.short, color: colorFor(c.id) })); }
+  function tagItems() { return (cat.tags || []).map(t => ({ id: t.id, label: t.label, note: t.note })); }
+  function allOn(items, set) { return items.every(i => set.has(i.id)); }
+  // YouTube titles carry the channel's name and "|" dividers; show a calmer version.
+  function cleanTitle(v) {
+    if (v._clean) return v._clean;
+    const c = chInfo[v.ch];
+    const names = c ? [c.name, c.short] : [];
+    if (v.ch === "bharti") names.push("Bharti");
+    let t = v.title;
+    if (v.ch === "sandy") t = t.replace(/\s+I\s+(?=[A-Z0-9(])/g, " | ");
+    names.forEach(n => {
+      const e = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      t = t.replace(new RegExp("\\s+(?:with|by)\\s+" + e + "(?=\\s*(?:\\||$))", "gi"), "");
+    });
+    const low = names.map(n => n.toLowerCase());
+    const parts = t.split(/\s*\|\s*/).map(s => s.trim()).filter(s => s && !low.includes(s.toLowerCase()));
+    v._clean = parts.join(" · ") || v.title;
+    return v._clean;
+  }
+  function haystack(v) {
+    if (!v._hay) {
+      const c = chInfo[v.ch];
+      v._hay = [v.title, c ? c.name : "", c ? c.short : "", levelOf(v.level).label, ...(v.tags || []).map(t => tagInfo(t).label)].join(" ").toLowerCase();
+    }
+    return v._hay;
+  }
+
+  // ---------- sound ----------
+  let ac = null;
+  function ensureAudio() {
+    if (!state.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+    } catch (e) { ac = null; }
+  }
+  function tick() {
+    if (!state.sound || !ac) return;
+    try {
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(1500, t);
+      o.frequency.exponentialRampToValueAtTime(650, t + 0.03);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.045, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + 0.06);
+    } catch (e) { /* ignore */ }
+  }
+  function chime() {
+    if (!state.sound || !ac) return;
+    try {
+      [392, 587.33].forEach((f, i) => {
+        const t = ac.currentTime + i * 0.09, o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+        o.connect(g).connect(ac.destination);
+        o.start(t); o.stop(t + 1.9);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  function drawSoundIcon() {
+    const b = $("sound");
+    b.textContent = "";
+    b.setAttribute("aria-pressed", String(state.sound));
+    const s = svgEl("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, b);
+    svgEl("path", { d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z" }, s);
+    if (state.sound) svgEl("path", { d: "M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" }, s);
+    else svgEl("path", { d: "M16 9.5l5 5M21 9.5l-5 5" }, s);
+  }
+
+  // ---------- filters ----------
+  function buildFilters() {
+    const times = $("times");
+    BUCKETS.forEach(b => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "time"; btn.dataset.id = b.id;
+      btn.setAttribute("aria-pressed", "false");
+      const big = document.createElement("b"); big.textContent = b.big;
+      const unit = document.createElement("span"); unit.textContent = "min"; big.appendChild(unit);
+      const sub = document.createElement("em"); sub.textContent = b.sub;
+      btn.append(big, sub);
+      btn.addEventListener("click", () => {
+        if (spinning) return;
+        // the wheel needs a length; the library can show every length
+        state.time = state.view === "library" && state.time === b.id ? null : b.id;
+        refresh();
+      });
+      times.appendChild(btn);
+    });
+
+    const lv = $("levels");
+    LEVELS.forEach(l => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "chip"; btn.dataset.id = l.id;
+      btn.append(lung(l.fill), document.createTextNode(l.label));
+      btn.addEventListener("click", () => {
+        if (spinning) return;
+        state.levels.has(l.id) ? state.levels.delete(l.id) : state.levels.add(l.id);
+        store.set("levels", [...state.levels]);
+        refresh();
+      });
+      lv.appendChild(btn);
+    });
+
+    pickChips($("tags"), tagItems(), state.tags, "tags", "Anything");
+    pickChips($("chans"), chanItems(), state.chans, "chans", "Everyone");
+  }
+
+  // "Everyone" / "Anything" chips: the first tap on one item narrows to it, the last one off resets.
+  function pickChips(box, items, set, key, allLabel) {
+    const save = () => store.set(key, allOn(items, set) ? "all" : [...set]);
+    const all = el("button", "chip", allLabel);
+    all.type = "button"; all.dataset.id = "*";
+    all.addEventListener("click", () => { if (spinning) return; items.forEach(i => set.add(i.id)); save(); refresh(); });
+    box.appendChild(all);
+    items.forEach(it => {
+      const btn = el("button", "chip");
+      btn.type = "button"; btn.dataset.id = it.id;
+      if (it.color) { const dot = el("span", "dot"); dot.style.background = it.color; btn.appendChild(dot); }
+      btn.appendChild(document.createTextNode(it.label));
+      if (it.note) btn.title = it.note;
+      btn.addEventListener("click", () => {
+        if (spinning) return;
+        if (allOn(items, set)) { set.clear(); set.add(it.id); }
+        else if (set.has(it.id)) set.delete(it.id);
+        else set.add(it.id);
+        if (!set.size) items.forEach(i => set.add(i.id));
+        save(); refresh();
+      });
+      box.appendChild(btn);
+    });
+  }
+  function paintChips(box, items, set) {
+    const on = allOn(items, set);
+    box.classList.toggle("some", !on);
+    box.querySelectorAll(".chip").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.id === "*" ? on : (!on && set.has(b.dataset.id))));
+    });
+  }
+  function activeFilters() {
+    return (state.time ? 1 : 0) + (state.levels.size < LEVELS.length ? 1 : 0)
+      + (allOn(tagItems(), state.tags) ? 0 : 1) + (allOn(chanItems(), state.chans) ? 0 : 1);
+  }
+
+  function paintFilters() {
+    document.querySelectorAll("#times .time").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === state.time)));
+    document.querySelectorAll("#levels .chip").forEach(b => b.setAttribute("aria-pressed", String(state.levels.has(b.dataset.id))));
+    paintChips($("tags"), tagItems(), state.tags);
+    paintChips($("chans"), chanItems(), state.chans);
+    const n = activeFilters();
+    $("fState").textContent = n ? `${n} on` : "";
+  }
+
+  // ---------- pool and dealing ----------
+  function matches(v) {
+    if (state.time && !BUCKETS.find(x => x.id === state.time).test(v.sec)) return false;
+    if (!state.levels.has(v.level) || !state.chans.has(v.ch)) return false;
+    if (!allOn(tagItems(), state.tags) && !(v.tags || []).some(t => state.tags.has(t))) return false;
+    return true;
+  }
+  function pool() {
+    if (!state.time) return [];
+    return cat.videos.filter(matches);
+  }
+  function libPool() {
+    const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+    return cat.videos.filter(v => matches(v) && words.every(w => haystack(v).includes(w)));
+  }
+  function spreadOut(list) {
+    const left = list.slice(), out = [];
+    while (left.length) {
+      const prev = out[out.length - 1];
+      let i = left.findIndex(v => !prev || (v.ch !== prev.ch && v.id !== prev.id));
+      if (i < 0) i = left.findIndex(v => !prev || v.id !== prev.id);
+      if (i < 0) i = 0;
+      out.push(left.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  function deal() {
+    let p = pool();
+    const unseen = p.filter(v => !state.recent.includes(v.id));
+    if (unseen.length >= 3) p = unseen;
+    if (!p.length) { segs = []; fresh = true; return; }
+    let picked;
+    if (p.length <= MAX_SEGS) picked = shuffle(p.slice());
+    else {
+      // one from each teacher in turn, so a big channel doesn't crowd the wheel
+      const by = {};
+      shuffle(p.slice()).forEach(v => (by[v.ch] = by[v.ch] || []).push(v));
+      const lists = shuffle(Object.values(by));
+      picked = [];
+      for (let i = 0; picked.length < MAX_SEGS && lists.some(l => l.length); i++) {
+        const l = lists[i % lists.length];
+        if (l.length) picked.push(l.shift());
+      }
+    }
+    const reps = Math.ceil(MIN_SEGS / picked.length);
+    let all = [];
+    for (let r = 0; r < reps; r++) all = all.concat(picked);
+    segs = spreadOut(all);
+    fresh = true;
+  }
+
+  // ---------- wheel ----------
+  function pt(r, deg) { const a = (deg - 90) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; }
+  function drawWheel() {
+    const rot = $("rot");
+    rot.textContent = "";
+    const n = segs.length || 12, s = 360 / n;
+    for (let i = 0; i < n; i++) {
+      const v = segs[i];
+      const g = svgEl("g", { class: "seg", "data-i": i }, rot);
+      const [x0, y0] = pt(R, i * s), [x1, y1] = pt(R, (i + 1) * s);
+      svgEl("path", {
+        d: `M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${s > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`,
+        fill: v ? colorFor(v.ch) : (i % 2 ? "var(--seg-a)" : "var(--seg-b)"),
+        stroke: "var(--bg)", "stroke-width": 2, "stroke-linejoin": "round",
+      }, g);
+      if (!v) continue;
+      const mid = i * s + s / 2;
+      const name = chInfo[v.ch] ? chInfo[v.ch].short : v.ch;
+      const t = svgEl("text", { transform: `rotate(${(mid - 90).toFixed(2)}) translate(${R - 16} 0)`, "text-anchor": "end" }, g);
+      const fs = name.length <= 10 ? 14 : name.length <= 13 ? 12.5 : 11.5;
+      const a = svgEl("tspan", { class: "seg-name", x: 0, dy: "-0.15em", "font-size": fs }, t);
+      a.textContent = name;
+      const b = svgEl("tspan", { class: "seg-min", x: 0, dy: "1.25em" }, t);
+      b.textContent = shortMin(v);
+      try { // keep long names off the hub
+        const room = R - 16 - 60;
+        const w = a.getComputedTextLength();
+        if (w > room) a.setAttribute("font-size", (fs * room / w).toFixed(2));
+      } catch (e) { /* not rendered yet */ }
+    }
+    for (let i = 0; i < n; i++) {
+      const [x, y] = pt(R - 7, i * s);
+      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 3.2 }, rot);
+    }
+    rot.setAttribute("transform", `rotate(${angle.toFixed(3)})`);
+  }
+  function clearWin() { document.querySelectorAll("#rot .seg").forEach(g => g.classList.remove("win", "dim")); }
+
+  function setCue(text) { $("cue").textContent = text; }
+  function paintHub() {
+    const hub = $("spin");
+    if (spinning) { hub.disabled = true; hub.textContent = "…"; return; }
+    if (!state.time) { hub.disabled = true; hub.textContent = "Pick a time"; return; }
+    if (!segs.length) { hub.disabled = true; hub.textContent = "Nothing fits"; return; }
+    hub.disabled = false; hub.textContent = "Spin";
+  }
+  function paintCount() {
+    const p = pool(), c = $("count");
+    $("toLib").hidden = !p.length;
+    if (!state.time || !p.length) { c.textContent = ""; return; }
+    const unique = new Set(segs.map(v => v.id)).size;
+    c.textContent = p.length === 1 ? "1 session fits"
+      : p.length > unique ? `${p.length} sessions fit, ${unique} on the wheel`
+      : `${p.length} sessions fit`;
+  }
+
+  // ---------- library ----------
+  function groupsFor(list) {
+    const out = [];
+    if (state.groupBy === "ch") {
+      cat.channels.forEach(c => out.push({ key: c.id, name: c.name, dot: colorFor(c.id), items: list.filter(v => v.ch === c.id) }));
+    } else if (state.groupBy === "len") {
+      // finer than the wheel's three lengths, so the short end isn't one long list
+      const m = v => Math.round(v.sec / 60);
+      [["u10", "Under 10 min", v => m(v) < 10], ["10", "10 to 14 min", v => m(v) >= 10 && m(v) < 15],
+       ["15", "15 to 22 min", v => m(v) >= 15 && v.sec < 1350], ["30", "23 to 37 min", v => BUCKETS[1].test(v.sec)],
+       ["45", "38 min or more", v => BUCKETS[2].test(v.sec)]]
+        .forEach(([key, name, test]) => out.push({ key, name, items: list.filter(test) }));
+    } else if (state.groupBy === "level") {
+      LEVELS.forEach(l => out.push({ key: l.id, name: l.label, fill: l.fill, items: list.filter(v => v.level === l.id) }));
+    } else {
+      tagItems().forEach(t => out.push({ key: t.id, name: t.label, sub: t.note, items: list.filter(v => (v.tags || []).includes(t.id)) }));
+    }
+    out.forEach(g => g.items.sort((x, y) => x.sec - y.sec || cleanTitle(x).localeCompare(cleanTitle(y))));
+    return out.filter(g => g.items.length);
+  }
+  function row(v, groupKey) {
+    const li = el("li"), a = el("a", "row");
+    a.href = watchUrl(v);
+    if (!EMBED) { a.target = "_blank"; a.rel = "noopener"; }
+    a.addEventListener("click", e => {
+      if (EMBED) e.preventDefault();
+      current = v;
+      enterFocus(v, "library");
+    });
+    const main = el("span", "row-main");
+    main.appendChild(el("span", "row-title", cleanTitle(v)));
+    const meta = el("span", "row-meta");
+    if (state.groupBy !== "ch") {
+      const who = el("span", "row-who"), dot = el("span", "dot");
+      dot.style.background = colorFor(v.ch);
+      who.append(dot, document.createTextNode(chInfo[v.ch] ? chInfo[v.ch].short : v.ch));
+      meta.appendChild(who);
+    }
+    (v.tags || []).forEach(t => { if (!(state.groupBy === "tag" && t === groupKey)) meta.appendChild(el("span", "pill", tagInfo(t).label)); });
+    if (meta.childNodes.length) main.appendChild(meta);
+    const L = levelOf(v.level), side = el("span", "row-side");
+    side.title = L.label;
+    const len = el("b", null, (v.approx ? "~" : "") + Math.max(1, Math.round(v.sec / 60)));
+    len.appendChild(el("span", null, "min"));
+    side.append(len, lung(L.fill), el("span", "sr", L.label + " intensity"));
+    a.append(main, side);
+    li.appendChild(a);
+    return li;
+  }
+  function paintLibrary() {
+    document.querySelectorAll("#groupBy button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === state.groupBy)));
+    const list = libPool(), total = cat.videos.length;
+    const narrowed = activeFilters() > 0 || state.query.trim() !== "";
+    const cnt = $("libCount");
+    cnt.textContent = "";
+    cnt.appendChild(el("span", null, narrowed ? `Showing ${list.length} of ${total} sessions` : `All ${total} sessions`));
+    if (narrowed) {
+      const clr = el("button", "link", "Clear filters");
+      clr.type = "button";
+      clr.addEventListener("click", clearFilters);
+      cnt.appendChild(clr);
+    }
+    $("libEmpty").hidden = list.length > 0;
+    const box = $("libGroups");
+    box.hidden = !list.length;
+    box.textContent = "";
+    const remembered = openGroups[state.groupBy] || (openGroups[state.groupBy] = {});
+    groupsFor(list).forEach(g => {
+      const d = el("details", "grp");
+      d.dataset.key = g.key;
+      d.open = state.query.trim() ? true : (g.key in remembered ? remembered[g.key] : list.length <= 30);
+      const sum = el("summary");
+      if (g.dot || g.fill) {
+        const mark = el("span", "gmark");
+        if (g.dot) { const dot = el("span", "dot"); dot.style.background = g.dot; mark.appendChild(dot); }
+        else mark.appendChild(lung(g.fill));
+        sum.appendChild(mark);
+      }
+      const name = el("span", "gname", g.name);
+      if (g.sub) name.appendChild(el("small", null, g.sub));
+      sum.append(name, el("span", "gcount", g.items.length === 1 ? "1 session" : `${g.items.length} sessions`), el("i", "chev"));
+      sum.addEventListener("click", () => { remembered[g.key] = !d.open; });
+      const ul = el("ul");
+      g.items.forEach(v => ul.appendChild(row(v, g.key)));
+      d.append(sum, ul);
+      box.appendChild(d);
+    });
+  }
+  function clearFilters() {
+    if (spinning) return;
+    state.time = null;
+    LEVELS.forEach(l => state.levels.add(l.id)); store.set("levels", [...state.levels]);
+    tagItems().forEach(t => state.tags.add(t.id)); store.set("tags", "all");
+    chanItems().forEach(c => state.chans.add(c.id)); store.set("chans", "all");
+    state.query = ""; $("q").value = "";
+    refresh();
+  }
+
+  // ---------- views ----------
+  function setView(v) {
+    if (spinning) return;
+    state.view = v === "library" ? "library" : "spin";
+    store.set("view", state.view);
+    const lib = state.view === "library";
+    document.body.classList.toggle("lib", lib);
+    $("library").hidden = !lib;
+    $("wheelCol").hidden = lib;
+    $("tabSpin").setAttribute("aria-selected", String(!lib));
+    $("tabLib").setAttribute("aria-selected", String(lib));
+    $("tabSpin").tabIndex = lib ? -1 : 0;
+    $("tabLib").tabIndex = lib ? 0 : -1;
+    $("sound").hidden = lib;
+    $("timeHint").hidden = !lib;
+    refresh();
+  }
+
+  function refresh() {
+    paintFilters();
+    hideResult();
+    deal();
+    drawWheel();
+    paintHub();
+    paintCount();
+    paintLibrary();
+    if (!state.time) setCue("Pick how long you have, then spin.");
+    else if (!state.levels.size) setCue("Pick at least one intensity.");
+    else if (!segs.length) setCue("Nothing fits yet. Try another length or loosen a filter.");
+    else setCue("Ready when you are.");
+  }
+
+  // ---------- spin ----------
+  const exhale = p => 1 - Math.pow(1 - p, 3.4);
+  function spin() {
+    if (spinning) return;
+    if (!state.time) { $("times").classList.remove("nudge"); void $("times").offsetWidth; $("times").classList.add("nudge"); return; }
+    if (!fresh) { deal(); drawWheel(); paintCount(); }
+    if (!segs.length) return;
+    ensureAudio();
+    hideResult(); clearWin();
+    fresh = false;
+    const n = segs.length, s = 360 / n;
+    const w = Math.floor(Math.random() * n);
+    const jitter = (Math.random() - 0.5) * s * 0.6;
+    const target = mod(-((w + 0.5) * s + jitter));
+    const start = angle, back = reduce ? 0 : 24, wind = start - back;
+    const turns = reduce ? 1 : 4 + Math.floor(Math.random() * 2);
+    let end = wind + turns * 360;
+    end += mod(target - mod(end));
+    const tIn = reduce ? 0 : 750, tOut = reduce ? 700 : 5400;
+    spinning = true; paintHub();
+    setCue(reduce ? "Spinning…" : "Inhale…");
+    const rot = $("rot"), pointer = $("pointer");
+    const t0 = performance.now();
+    let lastIdx = Math.floor(angle / s), lastTick = 0, phase = "in";
+    function frame(now) {
+      const t = now - t0;
+      if (t < tIn) {
+        const p = t / tIn;
+        angle = start - back * (0.5 - 0.5 * Math.cos(Math.PI * p));
+      } else {
+        if (phase === "in") { phase = "out"; if (!reduce) setCue("Exhale…"); }
+        angle = wind + (end - wind) * exhale(Math.min(1, (t - tIn) / tOut));
+      }
+      rot.setAttribute("transform", `rotate(${angle.toFixed(3)})`);
+      const idx = Math.floor(angle / s);
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        if (now - lastTick > 28) { tick(); lastTick = now; if (!reduce) flick = -18; }
+      }
+      flick *= 0.8;
+      pointer.setAttribute("transform", `rotate(${flick.toFixed(2)} 0 -186)`);
+      if (t < tIn + tOut) requestAnimationFrame(frame);
+      else finish(w);
+    }
+    requestAnimationFrame(frame);
+  }
+  function finish(w) {
+    spinning = false;
+    angle = mod(angle);
+    $("rot").setAttribute("transform", `rotate(${angle.toFixed(3)})`);
+    $("pointer").setAttribute("transform", "rotate(0 0 -186)");
+    const groups = document.querySelectorAll("#rot .seg");
+    groups.forEach((g, i) => g.classList.add(i === w ? "win" : "dim"));
+    const peg = document.querySelector("#rot .peg");
+    if (groups[w] && peg) $("rot").insertBefore(groups[w], peg);   // lift the winner's outline above its neighbours
+    chime();
+    setCue("And breathe.");
+    paintHub();
+    showResult(segs[w], false);
+  }
+
+  // ---------- result and focus ----------
+  function fillSession(v, pre) {
+    const c = chInfo[v.ch];
+    $(pre + "Dot").style.background = colorFor(v.ch);
+    $(pre + "Who").textContent = c ? c.name : v.ch;
+    $(pre + "Title").textContent = cleanTitle(v);
+    $(pre + "Len").textContent = minutes(v);
+    const lv = $(pre + "Lvl"), L = levelOf(v.level);
+    lv.textContent = "";
+    lv.append(lung(L.fill), document.createTextNode(L.label));
+    const tg = $(pre + "Tags");
+    if (tg) {
+      tg.textContent = "";
+      (v.tags || []).forEach(t => tg.appendChild(el("span", "pill", tagInfo(t).label)));
+      tg.hidden = !tg.childNodes.length;
+    }
+  }
+  function showResult(v, scroll) {
+    current = v;
+    fillSession(v, "r");
+    const start = $("start");
+    if (EMBED) {
+      start.setAttribute("href", "#");
+      start.removeAttribute("target"); start.removeAttribute("rel");
+      start.textContent = "Start session";
+    } else {
+      start.setAttribute("href", watchUrl(v));
+      start.setAttribute("target", "_blank"); start.setAttribute("rel", "noopener");
+      start.textContent = "Start on YouTube";
+    }
+    const card = $("result");
+    card.hidden = false;
+    card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
+    if (scroll || window.innerWidth < 880) card.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }
+  function hideResult() { $("result").hidden = true; }
+
+  function remember(v) {
+    state.recent = [v.id].concat(state.recent.filter(id => id !== v.id)).slice(0, RECENT);
+    store.set("recent", state.recent);
+  }
+  function enterFocus(v, from) {
+    focusFrom = from === "library" ? "library" : "spin";
+    savedY = window.scrollY || 0;
+    remember(v);
+    fillSession(v, "f");
+    $("focusAgain").textContent = focusFrom === "library" ? "Back to library" : "Spin again";
+    $("top").hidden = true; $("views").hidden = true; $("stage").hidden = true; $("foot").hidden = true;
+    $("focus").hidden = false;
+    if (EMBED) {
+      $("outnote").hidden = true;
+      $("player").hidden = false;
+      play(v);
+    } else {
+      $("player").hidden = true;
+      $("outnote").hidden = false;
+      $("reopen").setAttribute("href", watchUrl(v));
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    $("focusAgain").focus({ preventScroll: true });
+  }
+  function leaveFocus() {
+    stopPlayer();
+    $("focus").hidden = true;
+    $("top").hidden = false; $("views").hidden = false; $("stage").hidden = false; $("foot").hidden = false;
+  }
+
+  // ---------- player (EMBED only) ----------
+  let ytReady = null;
+  function loadYT() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise((resolve, reject) => {
+      if (window.YT && window.YT.Player) return resolve();
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = () => reject(new Error("api"));
+      document.head.appendChild(s);
+      setTimeout(() => reject(new Error("timeout")), 6000);
+    });
+    return ytReady;
+  }
+  function veil(text, withLink, v) {
+    const box = $("player");
+    const old = box.querySelector(".veil"); if (old) old.remove();
+    const d = document.createElement("div"); d.className = "veil";
+    const p = document.createElement("p"); p.textContent = text; d.appendChild(p);
+    if (withLink) {
+      const a = document.createElement("a"); a.className = "btn ghost"; a.href = watchUrl(v);
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open on YouTube";
+      d.appendChild(a);
+    }
+    box.appendChild(d);
+  }
+  function plainFrame(v) {
+    const box = $("player");
+    box.textContent = "";
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.id) + "?rel=0&autoplay=1&playsinline=1&modestbranding=1&iv_load_policy=3";
+    f.title = v.title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    box.appendChild(f);
+  }
+  function play(v) {
+    const box = $("player");
+    box.textContent = "";
+    const mount = document.createElement("div"); box.appendChild(mount);
+    loadYT().then(() => {
+      if (current !== v || $("focus").hidden) return;
+      player = new YT.Player(mount, {
+        host: "https://www.youtube-nocookie.com",
+        videoId: v.id,
+        playerVars: { rel: 0, autoplay: 1, playsinline: 1, modestbranding: 1, iv_load_policy: 3 },
+        events: {
+          onStateChange: e => { if (e.data === 0) veil("Session complete. Take a slow breath before you move on.", false, v); },
+          onError: () => veil("This one only plays on YouTube.", true, v),
+        },
+      });
+    }).catch(() => plainFrame(v));
+  }
+  function stopPlayer() {
+    try { if (player && player.destroy) player.destroy(); } catch (e) { /* ignore */ }
+    player = null;
+    $("player").textContent = "";
+  }
+
+  // ---------- wiring ----------
+  $("spin").addEventListener("click", spin);
+  $("again").addEventListener("click", () => { fresh = false; spin(); });
+  $("start").addEventListener("click", e => {
+    if (!current) { e.preventDefault(); return; }
+    if (EMBED) e.preventDefault();
+    enterFocus(current, "spin");
+  });
+  $("focusAgain").addEventListener("click", () => {
+    if (focusFrom === "library") {
+      leaveFocus();
+      window.scrollTo({ top: savedY, behavior: "auto" });
+      return;
+    }
+    hideResult(); clearWin();
+    leaveFocus();
+    fresh = false;
+    $("wheel").scrollIntoView({ block: "center", behavior: "auto" });
+    requestAnimationFrame(() => requestAnimationFrame(spin));
+  });
+  $("sound").addEventListener("click", () => {
+    state.sound = !state.sound;
+    store.set("sound", state.sound);
+    drawSoundIcon();
+    if (state.sound) ensureAudio();
+  });
+  drawSoundIcon();
+  $("tabSpin").addEventListener("click", () => setView("spin"));
+  $("tabLib").addEventListener("click", () => setView("library"));
+  $("views").addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setView(state.view === "library" ? "spin" : "library");
+    (state.view === "library" ? $("tabLib") : $("tabSpin")).focus();
+  });
+  $("toLib").addEventListener("click", () => { setView("library"); window.scrollTo({ top: 0, behavior: "auto" }); });
+  $("fToggle").addEventListener("click", () => {
+    const f = $("filters"), open = f.classList.toggle("folded") === false;
+    $("fToggle").setAttribute("aria-expanded", String(open));
+  });
+  $("q").addEventListener("input", () => { state.query = $("q").value; paintLibrary(); });
+  $("clearEmpty").addEventListener("click", clearFilters);
+  GROUP_BY.forEach(g => {
+    const b = el("button", null, g.label);
+    b.type = "button"; b.dataset.id = g.id;
+    b.addEventListener("click", () => { state.groupBy = g.id; store.set("groupBy", g.id); paintLibrary(); });
+    $("groupBy").appendChild(b);
+  });
+
+  function footer() {
+    const f = $("foot");
+    f.textContent = "";
+    const p1 = document.createElement("p");
+    let when = "";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cat.built || "");
+    if (m) when = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(+m[1], +m[2] - 1, +m[3]));
+    p1.textContent = `${cat.videos.length} guided sessions from ${cat.channels.length} YouTube teachers` + (when ? `, updated ${when}.` : ".");
+    const p2 = document.createElement("p");
+    p2.textContent = "Intensity and tags are a best guess from length and title. Listen to your body and stop any session that doesn't feel right.";
+    f.append(p1, p2);
+  }
+
+  fetch("catalog.json", { cache: "no-cache" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      cat = data;
+      cat.channels.forEach((c, i) => { chInfo[c.id] = { ...c, color: COLORS[c.id] || SPARE[i % SPARE.length] }; });
+      // an earlier version saved "everyone" as a list, which would hide teachers added since
+      const legacy = store.get("v", 0) !== 2;
+      store.set("v", 2);
+      [["chans", chanItems(), state.chans], ["tags", tagItems(), state.tags]].forEach(([key, items, set]) => {
+        const known = new Set(items.map(i => i.id)), saved = legacy ? "all" : store.get(key, "all");
+        (Array.isArray(saved) ? saved.filter(id => known.has(id)) : []).forEach(id => set.add(id));
+        if (!set.size) known.forEach(id => set.add(id));
+      });
+      [...state.levels].forEach(id => { if (!LEVELS.some(l => l.id === id)) state.levels.delete(id); });
+      if (!state.levels.size) LEVELS.forEach(l => state.levels.add(l.id));
+      buildFilters();
+      footer();
+      setView(state.view);
+    })
+    .catch(() => {
+      setCue("Couldn't load the session list. Refresh to try again.");
+    });
+}
+</script>
+</body>
+</html>

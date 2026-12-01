@@ -1,0 +1,38 @@
+name: Refresh catalog
+
+# Every Monday morning, pull each channel's latest guided sessions with yt-dlp
+# and commit catalog.json if anything changed. If YouTube blocks the runner,
+# the build keeps the last good list, so the site never goes empty.
+
+on:
+  schedule:
+    - cron: "17 10 * * 1"   # Mondays 10:17 UTC (5:17 AM Grand Rapids)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install yt-dlp
+        run: python -m pip install --upgrade yt-dlp
+      - name: Build catalog
+        run: python scripts/build_catalog.py --fetch
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- catalog.json; then
+            echo "No new sessions this week."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -m "Weekly catalog refresh"
+          git push

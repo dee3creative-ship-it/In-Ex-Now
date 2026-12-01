@@ -1,0 +1,86 @@
+[
+  {
+    "id": "sandy",
+    "name": "Breathe With Sandy",
+    "short": "Sandy",
+    "url": "https://www.youtube.com/@BreatheWithSandy",
+    "sources": ["https://www.youtube.com/@BreatheWithSandy/videos"],
+    "exclude": "podcast|q&a|\\blive\\b(?! in)|interview|explained|mistakes|\\btips\\b|vlog|trailer|announce"
+  },
+  {
+    "id": "wimhof",
+    "name": "Wim Hof",
+    "short": "Wim Hof",
+    "url": "https://www.youtube.com/@wimhof1",
+    "sources": ["https://www.youtube.com/playlist?list=PL2WKxL9enbZRWkyRNWqu9-G65-aIG4Dr1"],
+    "include": "guided|breathing|breathwork",
+    "exclude": "telugu|hindi|tamil|bengali|marathi|español|spanish|deutsch|german|français|french|italiano|italian|portugu|polski|polish|nederlands|dutch|russian|türk|turkish|arab|japan|chinese|korean|czech|greek|hungar|roman|swed|norw|dansk|danish|suomi|finnish|hebrew|thai|viet|indones|malay|ukrain",
+    "latin_only": true
+  },
+  {
+    "id": "maher",
+    "name": "Mike Maher · Take A Deep Breath",
+    "short": "Mike Maher",
+    "url": "https://www.youtube.com/@TAKEADEEPBREATH",
+    "sources": [
+      "https://www.youtube.com/playlist?list=PLoVrvn2_-QGbdHor-n1obyd6NgDHyRXpK",
+      "https://www.youtube.com/playlist?list=PLoVrvn2_-QGZoU6IIVoZq0gN3sIrI20O8",
+      "https://www.youtube.com/playlist?list=PLoVrvn2_-QGZxD6DGpHdaRhLKD5-nV2WZ",
+      "https://www.youtube.com/playlist?list=PLoVrvn2_-QGbT-8HzyHAx_amnFbjes6YR",
+      "https://www.youtube.com/@TAKEADEEPBREATH/videos"
+    ],
+    "include": "guided|breathing exercise|breathing technique|box breathing|coherence|resonant|pranayama|breath hold|retention|follow along",
+    "exclude": "podcast|breathcast|interview|clip|\\?|covid|chest infection|meditation \\||mediation"
+  },
+  {
+    "id": "beats",
+    "name": "Breathwork Beats",
+    "short": "Breathwork Beats",
+    "url": "https://www.youtube.com/@BreathworkBeats",
+    "sources": ["https://www.youtube.com/@BreathworkBeats/videos"],
+    "exclude": "teachers? version|instrumental|music[- ]only|facilitator|coach training|certif|how to do breathwork"
+  },
+  {
+    "id": "othership",
+    "name": "Othership",
+    "short": "Othership",
+    "url": "https://www.youtube.com/@Othership",
+    "sources": ["https://www.youtube.com/@Othership/videos"],
+    "include": "breath",
+    "exclude": "for kids|bolt score|touched[- ]down|landing|opening|trailer|sauna tour"
+  },
+  {
+    "id": "coomer",
+    "name": "Jesse Coomer · The Breathwork Channel",
+    "short": "Jesse Coomer",
+    "url": "https://www.youtube.com/@breathworkchannel",
+    "sources": ["https://www.youtube.com/@breathworkchannel/videos"],
+    "include": "follow along|guided|routine|practice|reset|breathing for|breath for|breathwork for|\\d[- ]minute",
+    "exclude": "\\?|stud(y|ies)|explained|science|\\bwhy\\b|\\bwhat\\b|mistakes|how to breathe|\\bis the\\b|\\bdoes\\b|\\bcan\\b|review|podcast|interview",
+    "cap": "intermediate"
+  },
+  {
+    "id": "schoolofbreath",
+    "name": "The School of Breath",
+    "short": "School of Breath",
+    "url": "https://www.youtube.com/@TheSchoolofBreath",
+    "sources": ["https://www.youtube.com/@TheSchoolofBreath/videos"],
+    "include": "breath|pranayama|kapalbhati|bhramari|nadi|tummo|kumbhaka",
+    "exclude": "sequence|body scan|self-criticism|mantra|benefits|mistakes|explained|science|\\bwhy\\b|what is|how to do|podcast|interview",
+    "cap": "intermediate"
+  },
+  {
+    "id": "bharti",
+    "name": "Bharti Yoga",
+    "short": "Bharti Yoga",
+    "url": "https://www.youtube.com/@BhartiYoga",
+    "sources": [
+      "https://www.youtube.com/playlist?list=PL_UNwumabFwV7vg-OX26nsRwd2t-NGCLa",
+      "https://www.youtube.com/playlist?list=PL_UNwumabFwW2fb5r6wmHJWozl9_Qws80",
+      "https://www.youtube.com/@BhartiYoga/search?query=pranayama"
+    ],
+    "include": "pranayama|breath",
+    "exclude": "asana|yoga for|hindi|announce|benefits|explained|how to|mistakes|\\?",
+    "cap": "intermediate"
+  }
+]
