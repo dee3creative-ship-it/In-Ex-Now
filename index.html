@@ -572,7 +572,8 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   ];
   const state = {
     time: null,
-    levels: new Set(store.get("levels", LEVELS.map(l => l.id))),
+    // none picked means every level shows; a tap narrows to the levels picked
+    levels: new Set(store.get("lvl", [])),
     chans: new Set(),
     tags: new Set(),
     view: ["library", "challenge"].includes(store.get("view", "spin")) ? store.get("view", "spin") : "spin",
@@ -723,7 +724,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
       btn.addEventListener("click", () => {
         if (spinning) return;
         state.levels.has(l.id) ? state.levels.delete(l.id) : state.levels.add(l.id);
-        store.set("levels", [...state.levels]);
+        store.set("lvl", [...state.levels]);
         refresh();
       });
       lv.appendChild(btn);
@@ -765,7 +766,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     });
   }
   function activeFilters() {
-    return (state.time ? 1 : 0) + (state.levels.size < LEVELS.length ? 1 : 0)
+    return (state.time ? 1 : 0) + (state.levels.size ? 1 : 0)
       + (allOn(tagItems(), state.tags) ? 0 : 1) + (allOn(chanItems(), state.chans) ? 0 : 1);
   }
 
@@ -781,7 +782,8 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   // ---------- pool and dealing ----------
   function matches(v) {
     if (state.time && !BUCKETS.find(x => x.id === state.time).test(v.sec)) return false;
-    if (!state.levels.has(v.level) || !state.chans.has(v.ch)) return false;
+    if (state.levels.size && !state.levels.has(v.level)) return false;
+    if (!state.chans.has(v.ch)) return false;
     if (!allOn(tagItems(), state.tags) && !(v.tags || []).some(t => state.tags.has(t))) return false;
     return true;
   }
@@ -976,7 +978,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   function clearFilters() {
     if (spinning) return;
     state.time = null;
-    LEVELS.forEach(l => state.levels.add(l.id)); store.set("levels", [...state.levels]);
+    state.levels.clear(); store.set("lvl", []);
     tagItems().forEach(t => state.tags.add(t.id)); store.set("tags", "all");
     chanItems().forEach(c => state.chans.add(c.id)); store.set("chans", "all");
     state.query = ""; $("q").value = "";
@@ -1017,7 +1019,6 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     paintLibrary();
     if (state.view === "challenge") paintChallenge();
     if (!state.time) setCue("Pick how long you have, then spin.");
-    else if (!state.levels.size) setCue("Pick at least one intensity.");
     else if (!segs.length) setCue("Nothing fits yet. Try another length or loosen a filter.");
     else setCue("Ready when you are.");
   }
@@ -1531,7 +1532,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
         if (!set.size) known.forEach(id => set.add(id));
       });
       [...state.levels].forEach(id => { if (!LEVELS.some(l => l.id === id)) state.levels.delete(id); });
-      if (!state.levels.size) LEVELS.forEach(l => state.levels.add(l.id));
+      try { localStorage.removeItem("bw.levels"); } catch (e) { /* older key, all lit */ }
       buildFilters();
       footer();
       loadChal();
