@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>In · Ex · Now</title>
-<meta name="description" content="Spin for a guided breathwork session, or browse sessions from several teachers by length, intensity and what they help with.">
+<meta name="description" content="Spin for a guided breathwork session, browse sessions from several teachers by length, intensity and what they help with, or take a 30-day challenge.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <style>
 /* VOICE everyday and calm: a practice tool, not a product pitch
    IDEA a printed studio timetable: paper, black ink, one ultramarine stamp, ruled lines
-   PICTURE the wheel in Spin; the ruled session list in Library
+   PICTURE the wheel in Spin; the ruled session list in Library; a 30-day calendar in Challenge
    COLOUR paper #f6f6f3, ink #16171a, ultramarine #2b3cc0, teachers in printing-ink tones; night is the same at #111214
    TYPE Newsreader for names, titles and the hub; Hanken Grotesk for everything else, 16px
    LAYOUT filters left, wheel or list right from 880px; one column on phones, filters folded while browsing */
@@ -104,6 +104,12 @@ button:disabled { cursor: default; }
 }
 .views button[aria-selected="true"] { color: var(--text); }
 .views button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.views .sm { display: none; }
+@media (max-width: 520px) {
+  .views { gap: 24px; }
+  .views .lg { display: none; }
+  .views .sm { display: inline; }
+}
 
 /* Stage */
 .stage { display: grid; gap: 32px; }
@@ -280,6 +286,77 @@ details.grp { border-bottom: 1px solid var(--line); }
 .outnote { color: var(--muted); font-size: 14px; margin: 0; }
 .outnote a { color: var(--accent); }
 
+/* 30-day challenge */
+body.chal .filters { display: none; }
+body.chal .stage { grid-template-columns: minmax(0, 1fr); }
+.chal { display: grid; gap: 28px; min-width: 0; }
+.chal-head { display: grid; gap: 8px; }
+.chal-head h2 { margin: 0; font: 500 clamp(28px, 4.6vw, 38px)/1.08 var(--serif); letter-spacing: -0.02em; }
+.chal-head p { margin: 0; color: var(--muted); max-width: 62ch; }
+.chal-head p b { color: var(--text); font-weight: 600; }
+.chal-head .stat { color: var(--text); font-variant-numeric: tabular-nums; }
+.chal-start { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin-top: 8px; }
+.chal-start label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.chal-start input {
+  height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 15px; min-width: 0;
+}
+.chal-body { display: grid; gap: 28px; min-width: 0; }
+@media (min-width: 880px) {
+  .chal-body { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); gap: 48px; align-items: start; }
+  .chal-body .card { position: sticky; top: 24px; }
+}
+.cal { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.cal-range { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--text); font: 500 19px/1.3 var(--serif); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-wd { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); padding-bottom: 2px; }
+.cal-wd.we { color: var(--text); }
+.cday {
+  position: relative; display: grid; align-content: space-between; justify-items: start; gap: 6px; min-width: 0;
+  min-height: 76px; padding: 8px 8px 15px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--text); text-align: left;
+  transition: border-color .15s, background-color .2s;
+}
+.cday:hover { border-color: var(--text); }
+.cday.we { background: var(--surface-2); }
+.cd-date { font: 500 20px/1 var(--serif); letter-spacing: -0.01em; }
+.cd-date small { display: block; margin-bottom: 3px; font: 600 13px/1 "Hanken Grotesk", system-ui, sans-serif; color: var(--muted); letter-spacing: 0; }
+.cd-min { font-size: 13px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cd-min i { font-style: normal; }
+.cd-bar { position: absolute; left: 8px; bottom: 7px; height: 3px; width: calc((100% - 16px) * var(--w, 0)); border-radius: 2px; background: var(--muted); opacity: .45; }
+.cday.missed .cd-date { color: var(--muted); }
+.cday.done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cday.done .cd-date small, .cday.done .cd-min { color: inherit; opacity: .8; }
+.cday.done .cd-bar { background: currentColor; opacity: .6; }
+.cday.done::after {
+  content: ""; position: absolute; top: 9px; right: 10px; width: 5px; height: 10px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.cday[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.cday.done[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.cday.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.cday.today[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--text), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.cday.done.today[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-ink), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+@media (max-width: 520px) {
+  .cal-grid { gap: 4px; }
+  .cday { min-height: 62px; padding: 6px 5px 13px; }
+  .cd-date { font-size: 17px; }
+  .cd-min i { display: none; }
+  .cd-bar { left: 5px; bottom: 6px; width: calc((100% - 10px) * var(--w, 0)); }
+  .cday.done::after { top: 7px; right: 6px; width: 4px; height: 8px; }
+}
+.cal-key { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; }
+.cal-key span { display: inline-flex; align-items: center; gap: 7px; }
+.cal-key i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); flex: none; }
+.cal-key .k-done { background: var(--accent); border-color: var(--accent); }
+.cal-key .k-today { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--accent); }
+.cal-key .k-we { background: var(--surface-2); }
+.chal-foot { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--muted); font-size: 13.5px; }
+.kicker { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.kicker b { color: var(--accent); font-weight: 600; }
+.card .note { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.btn.ghost[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
 .foot { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .foot p { margin: 2px 0; max-width: 70ch; }
 
@@ -307,7 +384,7 @@ details.grp { border-bottom: 1px solid var(--line); }
       </svg>
       <div>
         <h1 aria-label="In, Ex, Now">In · Ex · Now</h1>
-        <p class="tag">Spin for a session, or browse the library.</p>
+        <p class="tag">Spin for a session, browse the library, or take the 30-day challenge.</p>
       </div>
     </div>
     <button class="icon-btn" id="sound" type="button" aria-pressed="true" aria-label="Wheel sound" title="Wheel sound"></button>
@@ -315,10 +392,13 @@ details.grp { border-bottom: 1px solid var(--line); }
 
   <div class="views" role="tablist" aria-label="How to pick a session" id="views">
     <button type="button" role="tab" id="tabSpin" aria-controls="wheelCol" aria-selected="true">
-      Spin the wheel
+      <span class="lg">Spin the wheel</span><span class="sm">Spin</span>
     </button>
     <button type="button" role="tab" id="tabLib" aria-controls="library" aria-selected="false">
-      Browse library
+      <span class="lg">Browse library</span><span class="sm">Library</span>
+    </button>
+    <button type="button" role="tab" id="tabChal" aria-controls="challenge" aria-selected="false">
+      <span class="lg">30-day challenge</span><span class="sm">30 days</span>
     </button>
   </div>
 
@@ -359,6 +439,38 @@ details.grp { border-bottom: 1px solid var(--line); }
       <div class="lib-empty" id="libEmpty" hidden>
         <p>Nothing matches those filters.</p>
         <button class="btn ghost" id="clearEmpty" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="chal" id="challenge" role="tabpanel" aria-labelledby="tabChal" hidden>
+      <div class="chal-head">
+        <h2 id="cHead">30 days of breath</h2>
+        <p id="cSub"></p>
+        <p class="stat" id="cStat" hidden></p>
+        <div class="chal-start" id="cStartBox" hidden>
+          <label>Start on<input id="cDate" type="date"></label>
+          <button class="btn primary" id="cBegin" type="button">Start today</button>
+        </div>
+      </div>
+      <div class="chal-body">
+        <div class="cal">
+          <p class="cal-range" id="cRange"></p>
+          <div class="cal-grid" id="cGrid" role="group" aria-label="Your 30 days"></div>
+          <p class="cal-key"><span><i class="k-done"></i>Done</span><span><i class="k-today"></i>Today</span><span><i class="k-we"></i>Weekend: longer sessions</span></p>
+          <p class="chal-foot" id="cFoot" hidden><span>Your progress stays in this browser, so it won't follow you to another device.</span><button class="link" id="cRestart" type="button">Restart</button></p>
+        </div>
+        <article class="card" id="cCard" aria-live="polite">
+          <p class="kicker" id="cKicker"></p>
+          <div class="who"><span class="dot" id="cDot"></span><span id="cWho"></span></div>
+          <h3 id="cTitle"></h3>
+          <div class="meta"><span id="cLen"></span><span class="lvl" id="cLvl"></span></div>
+          <div class="pills" id="cTags"></div>
+          <div class="actions">
+            <a class="btn primary" id="cPlay" href="#" role="button">Start session</a>
+            <button class="btn ghost" id="cDone" type="button" aria-pressed="false" hidden>Mark done</button>
+          </div>
+          <p class="note" id="cNote" hidden>Breath holds and fast rounds: do this sitting or lying down, never in water or while driving.</p>
+        </article>
       </div>
     </section>
 
@@ -450,7 +562,7 @@ details.grp { border-bottom: 1px solid var(--line); }
     levels: new Set(store.get("levels", LEVELS.map(l => l.id))),
     chans: new Set(),
     tags: new Set(),
-    view: store.get("view", "spin") === "library" ? "library" : "spin",
+    view: ["library", "challenge"].includes(store.get("view", "spin")) ? store.get("view", "spin") : "spin",
     groupBy: store.get("groupBy", "ch"),
     query: "",
     sound: store.get("sound", true) !== false,
@@ -859,20 +971,26 @@ details.grp { border-bottom: 1px solid var(--line); }
   }
 
   // ---------- views ----------
+  const VIEWS = ["spin", "library", "challenge"];
+  const TABS = { spin: "tabSpin", library: "tabLib", challenge: "tabChal" };
   function setView(v) {
     if (spinning) return;
-    state.view = v === "library" ? "library" : "spin";
+    state.view = VIEWS.includes(v) ? v : "spin";
     store.set("view", state.view);
-    const lib = state.view === "library";
+    const lib = state.view === "library", ch = state.view === "challenge", sp = state.view === "spin";
     document.body.classList.toggle("lib", lib);
+    document.body.classList.toggle("chal", ch);
     $("library").hidden = !lib;
-    $("wheelCol").hidden = lib;
-    $("tabSpin").setAttribute("aria-selected", String(!lib));
-    $("tabLib").setAttribute("aria-selected", String(lib));
-    $("tabSpin").tabIndex = lib ? -1 : 0;
-    $("tabLib").tabIndex = lib ? 0 : -1;
-    $("sound").hidden = lib;
+    $("wheelCol").hidden = !sp;
+    $("challenge").hidden = !ch;
+    VIEWS.forEach(id => {
+      const t = $(TABS[id]), on = id === state.view;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    $("sound").hidden = !sp;
     $("timeHint").hidden = !lib;
+    if (ch) chal.sel = null;
     refresh();
   }
 
@@ -884,10 +1002,207 @@ details.grp { border-bottom: 1px solid var(--line); }
     paintHub();
     paintCount();
     paintLibrary();
+    if (state.view === "challenge") paintChallenge();
     if (!state.time) setCue("Pick how long you have, then spin.");
     else if (!state.levels.size) setCue("Pick at least one intensity.");
     else if (!segs.length) setCue("Nothing fits yet. Try another length or loosen a filter.");
     else setCue("Ready when you are.");
+  }
+
+  // ---------- 30-day challenge ----------
+  // The plan is fixed: each calendar day from the start date takes the next
+  // session from the weekday list (Mon to Fri) or the weekend list (Sat, Sun).
+  // Progress lives in this browser only: bw.challenge = { start, done, ids }.
+  const CH_DAYS = 30;
+  const chal = { saved: null, sel: null, plan: [], playing: 0, armed: 0 };
+  const fmtShort = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const fmtLong = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const fmtMD = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+  const fmtMon = new Intl.DateTimeFormat("en-US", { month: "short" });
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function parseYmd(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || "");
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getMonth() === +m[2] - 1 ? d : null;
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function dayDiff(a, b) { return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); }
+  function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  let byId = null;
+  function vid(id) {
+    if (!byId) { byId = {}; cat.videos.forEach(v => { byId[v.id] = v; }); }
+    return byId[id] || null;
+  }
+  function loadChal() {
+    const c = store.get("challenge", null);
+    chal.saved = c && typeof c.start === "string" && parseYmd(c.start) ? {
+      start: c.start,
+      done: Array.isArray(c.done) ? c.done.filter(n => Number.isInteger(n) && n >= 1 && n <= CH_DAYS) : [],
+      ids: Array.isArray(c.ids) ? c.ids.slice(0, CH_DAYS) : [],
+    } : null;
+  }
+  function saveChal() { store.set("challenge", chal.saved); }
+  // the curated lists; a session that has left the catalog is swapped for an unused one of similar length
+  function chalLists() {
+    const c = cat.challenge || {}, used = new Set(), lists = {};
+    const kinds = [["weekday", v => v.sec >= 300 && v.sec <= 960, 22], ["weekend", v => v.sec >= 1300 && v.sec <= 2900, 10]];
+    kinds.forEach(([k]) => {
+      lists[k] = (Array.isArray(c[k]) ? c[k] : []).map(id => { const v = vid(id); if (v) used.add(v.id); return v; });
+    });
+    kinds.forEach(([k, fits, want]) => {
+      const L = lists[k], spare = cat.videos.filter(v => fits(v) && !used.has(v.id)).sort((a, b) => a.sec - b.sec);
+      while (L.length < want) L.push(null);
+      L.forEach((v, i) => {
+        if (v || !spare.length) return;
+        const pick = spare.splice(Math.min(spare.length - 1, Math.floor(i / L.length * spare.length)), 1)[0];
+        L[i] = pick; used.add(pick.id);
+      });
+      lists[k] = L.filter(Boolean);
+    });
+    return lists;
+  }
+  // A run holds 8 to 10 weekend days. Keep the gentle start and the last two
+  // (the finale) of each list, and leave out from the middle what doesn't fit.
+  function take(L, count) {
+    if (!L.length) return [];
+    if (count >= L.length || count < 3) return Array.from({ length: count }, (_, i) => L[i % L.length]);
+    return L.slice(0, count - 2).concat(L.slice(-2));
+  }
+  function buildPlan(start, keepIds) {
+    const lists = chalLists(), weeks = (cat.challenge && cat.challenge.weeks) || [];
+    const isWe = d => d.getDay() === 0 || d.getDay() === 6;
+    let nWe = 0;
+    for (let n = 0; n < CH_DAYS; n++) if (isWe(addDays(start, n))) nWe++;
+    const seq = { weekday: take(lists.weekday, CH_DAYS - nWe), weekend: take(lists.weekend, nWe) };
+    let a = 0, b = 0;
+    const plan = [];
+    for (let n = 1; n <= CH_DAYS; n++) {
+      const date = addDays(start, n - 1), we = isWe(date);
+      let v = (we ? seq.weekend[b++] : seq.weekday[a++]) || null;
+      const kept = keepIds && keepIds[n - 1] ? vid(keepIds[n - 1]) : null;   // a started plan stays as it was
+      if (kept) v = kept;
+      const week = Math.min(Math.floor((n - 1) / 7), Math.max(0, weeks.length - 1));
+      plan.push({ n, date, we, v, week, theme: weeks[week] || null });
+    }
+    return plan;
+  }
+  function chalStatus() {
+    if (!chal.saved) return { mode: "none", start: null, t: 0 };
+    const start = parseYmd(chal.saved.start), t = dayDiff(start, today()) + 1;
+    return { mode: t < 1 ? "soon" : t > CH_DAYS ? "over" : "on", start, t };
+  }
+  function canMark(n, st) {
+    st = st || chalStatus();
+    return st.mode === "over" || (st.mode === "on" && n <= st.t);
+  }
+  function minsOf(v) { return v ? Math.max(1, Math.round(v.sec / 60)) : 0; }
+  function paintStart() {
+    const d = parseYmd($("cDate").value) || today(), off = dayDiff(today(), d);
+    $("cBegin").textContent = off === 0 ? "Start today" : off === 1 ? "Start tomorrow" : "Start on " + fmtShort.format(d);
+  }
+  function paintChallenge() {
+    if (!cat) return;
+    const st = chalStatus();
+    const start = st.mode === "none" ? (parseYmd($("cDate").value) || today()) : st.start;
+    chal.plan = buildPlan(start, chal.saved ? chal.saved.ids : null);
+    const done = new Set(chal.saved ? chal.saved.done : []);
+    const tday = st.mode === "on" ? st.t : 0;
+    if (!(chal.sel >= 1 && chal.sel <= CH_DAYS)) chal.sel = tday || 1;
+
+    // heading
+    const span = k => { const m = chal.plan.filter(p => p.we === k && p.v).map(p => minsOf(p.v)); return m.length ? `${Math.min(...m)} to ${Math.max(...m)} minutes` : ""; };
+    const head = $("cHead"), sub = $("cSub"), stat = $("cStat");
+    sub.textContent = "";
+    stat.hidden = !chal.saved;
+    stat.textContent = done.size === 1 ? "1 of 30 days done" : `${done.size} of 30 days done`;
+    $("cStartBox").hidden = !(st.mode === "none" || st.mode === "over");
+    if (st.mode === "none") {
+      head.textContent = "30 days of breath";
+      sub.textContent = `One guided session a day: ${span(false)} on weekdays, ${span(true)} on weekends. It starts with slow, easy breathing and builds to longer rounds and breath holds.`;
+    } else if (st.mode === "soon") {
+      head.textContent = "Starts " + fmtLong.format(st.start);
+      sub.textContent = "Here's your plan. Tap any day to see its session.";
+    } else if (st.mode === "on") {
+      head.textContent = `Day ${st.t} of 30`;
+      const p = chal.plan[st.t - 1];
+      if (p.theme) sub.append(el("b", null, `Week ${p.week + 1}: ${p.theme.name}.`), document.createTextNode(" " + p.theme.note));
+    } else {
+      head.textContent = done.size === CH_DAYS ? "All 30 days done" : "Your 30 days are up";
+      sub.textContent = "Start a new 30 days whenever you're ready. You can still mark any day you did.";
+    }
+    if (!$("cStartBox").hidden) paintStart();
+
+    // calendar
+    $("cRange").textContent = `${fmtMD.format(chal.plan[0].date)} to ${fmtMD.format(chal.plan[CH_DAYS - 1].date)}`;
+    const grid = $("cGrid");
+    grid.textContent = "";
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((d, i) => {
+      const h = el("span", "cal-wd" + (i > 4 ? " we" : ""), d);
+      h.setAttribute("aria-hidden", "true");
+      grid.appendChild(h);
+    });
+    const lead = (chal.plan[0].date.getDay() + 6) % 7;
+    for (let i = 0; i < lead; i++) grid.appendChild(el("span", "cal-blank"));
+    chal.plan.forEach(p => {
+      const b = el("button", "cday"), m = minsOf(p.v), isDone = done.has(p.n);
+      b.type = "button";
+      b.dataset.n = p.n;
+      if (p.we) b.classList.add("we");
+      if (isDone) b.classList.add("done");
+      if (p.n === tday) b.classList.add("today");
+      if (chal.saved && !isDone && (st.mode === "over" || (tday && p.n < tday))) b.classList.add("missed");
+      b.setAttribute("aria-pressed", String(p.n === chal.sel));
+      b.setAttribute("aria-label", `Day ${p.n}, ${fmtLong.format(p.date)}, ${m} minutes` + (isDone ? ", done" : "") + (p.n === tday ? ", today" : ""));
+      const dd = el("span", "cd-date");
+      if (p.n === 1 || p.date.getDate() === 1) dd.appendChild(el("small", null, fmtMon.format(p.date)));
+      dd.appendChild(document.createTextNode(String(p.date.getDate())));
+      const mm = el("span", "cd-min", String(m));
+      mm.appendChild(el("i", null, " min"));
+      const bar = el("span", "cd-bar");
+      bar.style.setProperty("--w", Math.min(1, m / 45).toFixed(3));
+      b.append(dd, mm, bar);
+      b.addEventListener("click", () => {
+        chal.sel = p.n;
+        paintChallenge();
+        if (window.innerWidth < 880) $("cCard").scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+      });
+      grid.appendChild(b);
+    });
+    $("cFoot").hidden = !chal.saved;
+
+    // the chosen day
+    const p = chal.plan[chal.sel - 1], v = p.v;
+    $("cCard").hidden = !v;
+    if (!v) return;
+    fillSession(v, "c");
+    const k = $("cKicker");
+    k.textContent = `Day ${p.n} · ${fmtShort.format(p.date)}`;
+    if (p.n === tday) k.append(document.createTextNode(" · "), el("b", null, "Today"));
+    if (p.theme) k.append(document.createTextNode(" · " + p.theme.name));
+    const play = $("cPlay");
+    if (EMBED) {
+      play.setAttribute("href", "#");
+      play.removeAttribute("target"); play.removeAttribute("rel");
+      play.textContent = "Start session";
+    } else {
+      play.setAttribute("href", watchUrl(v));
+      play.setAttribute("target", "_blank"); play.setAttribute("rel", "noopener");
+      play.textContent = "Start on YouTube";
+    }
+    const dn = $("cDone"), isDone = done.has(p.n);
+    dn.hidden = !canMark(p.n, st);
+    dn.setAttribute("aria-pressed", String(isDone));
+    dn.textContent = isDone ? "Marked done" : "Mark done";
+    dn.title = isDone ? "Tap to undo" : "";
+    $("cNote").hidden = !(v.level === "experienced" || /hold|retention|wim hof|tummo|bhastrika|kapal|round/i.test(v.title));
+  }
+  function setDone(n, on) {
+    if (!chal.saved) return;
+    const set = new Set(chal.saved.done);
+    if (on) set.add(n); else set.delete(n);
+    chal.saved.done = [...set].sort((a, b) => a - b);
+    saveChal();
   }
 
   // ---------- spin ----------
@@ -993,11 +1308,11 @@ details.grp { border-bottom: 1px solid var(--line); }
     store.set("recent", state.recent);
   }
   function enterFocus(v, from) {
-    focusFrom = from === "library" ? "library" : "spin";
+    focusFrom = from === "library" || from === "challenge" ? from : "spin";
     savedY = window.scrollY || 0;
     remember(v);
     fillSession(v, "f");
-    $("focusAgain").textContent = focusFrom === "library" ? "Back to library" : "Spin again";
+    $("focusAgain").textContent = focusFrom === "library" ? "Back to library" : focusFrom === "challenge" ? "Back to challenge" : "Spin again";
     $("top").hidden = true; $("views").hidden = true; $("stage").hidden = true; $("foot").hidden = true;
     $("focus").hidden = false;
     if (EMBED) {
@@ -1067,7 +1382,13 @@ details.grp { border-bottom: 1px solid var(--line); }
         videoId: v.id,
         playerVars: { rel: 0, autoplay: 1, playsinline: 1, modestbranding: 1, iv_load_policy: 3 },
         events: {
-          onStateChange: e => { if (e.data === 0) veil("Session complete. Take a slow breath before you move on.", false, v); },
+          onStateChange: e => {
+            if (e.data !== 0) return;
+            if (focusFrom === "challenge" && chal.playing && canMark(chal.playing)) {
+              setDone(chal.playing, true);
+              veil(`Day ${chal.playing} done. Take a slow breath before you move on.`, false, v);
+            } else veil("Session complete. Take a slow breath before you move on.", false, v);
+          },
           onError: () => veil("This one only plays on YouTube.", true, v),
         },
       });
@@ -1088,8 +1409,9 @@ details.grp { border-bottom: 1px solid var(--line); }
     enterFocus(current, "spin");
   });
   $("focusAgain").addEventListener("click", () => {
-    if (focusFrom === "library") {
+    if (focusFrom === "library" || focusFrom === "challenge") {
       leaveFocus();
+      if (focusFrom === "challenge") paintChallenge();
       window.scrollTo({ top: savedY, behavior: "auto" });
       return;
     }
@@ -1108,12 +1430,53 @@ details.grp { border-bottom: 1px solid var(--line); }
   drawSoundIcon();
   $("tabSpin").addEventListener("click", () => setView("spin"));
   $("tabLib").addEventListener("click", () => setView("library"));
+  $("tabChal").addEventListener("click", () => setView("challenge"));
   $("views").addEventListener("keydown", e => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    setView(state.view === "library" ? "spin" : "library");
-    (state.view === "library" ? $("tabLib") : $("tabSpin")).focus();
+    const i = VIEWS.indexOf(state.view), next = VIEWS[(i + (e.key === "ArrowRight" ? 1 : VIEWS.length - 1)) % VIEWS.length];
+    setView(next);
+    $(TABS[next]).focus();
   });
+  $("cDate").addEventListener("change", () => { if (!chal.saved) chal.sel = 1; paintChallenge(); });
+  $("cBegin").addEventListener("click", () => {
+    const start = parseYmd($("cDate").value) || today();
+    chal.saved = { start: ymd(start), done: [], ids: buildPlan(start, null).map(p => p.v ? p.v.id : null) };
+    saveChal();
+    chal.sel = null;
+    paintChallenge();
+  });
+  $("cDone").addEventListener("click", () => {
+    if (!chal.saved || !canMark(chal.sel)) return;
+    setDone(chal.sel, !chal.saved.done.includes(chal.sel));
+    paintChallenge();
+  });
+  $("cPlay").addEventListener("click", e => {
+    const p = chal.plan[chal.sel - 1];
+    if (!p || !p.v) { e.preventDefault(); return; }
+    if (EMBED) e.preventDefault();
+    current = p.v;
+    chal.playing = chal.saved ? p.n : 0;
+    enterFocus(p.v, "challenge");
+  });
+  $("cRestart").addEventListener("click", () => {
+    const b = $("cRestart");
+    if (Date.now() - chal.armed > 4000) {
+      chal.armed = Date.now();
+      b.textContent = "Tap again to restart";
+      setTimeout(() => { if (Date.now() - chal.armed >= 4000) b.textContent = "Restart"; }, 4100);
+      return;
+    }
+    chal.armed = 0;
+    b.textContent = "Restart";
+    chal.saved = null;
+    saveChal();
+    chal.sel = null;
+    $("cDate").value = ymd(today());
+    paintChallenge();
+  });
+  // a page left open overnight moves on to the new day
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.view === "challenge" && $("focus").hidden) paintChallenge(); });
   $("toLib").addEventListener("click", () => { setView("library"); window.scrollTo({ top: 0, behavior: "auto" }); });
   $("fToggle").addEventListener("click", () => {
     const f = $("filters"), open = f.classList.toggle("folded") === false;
@@ -1158,6 +1521,11 @@ details.grp { border-bottom: 1px solid var(--line); }
       if (!state.levels.size) LEVELS.forEach(l => state.levels.add(l.id));
       buildFilters();
       footer();
+      loadChal();
+      const t0 = today();
+      $("cDate").value = ymd(t0);
+      $("cDate").min = ymd(addDays(t0, -(CH_DAYS - 1)));
+      $("cDate").max = ymd(addDays(t0, 60));
       setView(state.view);
     })
     .catch(() => {

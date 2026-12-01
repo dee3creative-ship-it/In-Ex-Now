@@ -1,0 +1,24 @@
+{
+  "_how": "The 30-day challenge. Each calendar day from a person's start date takes the next session from its list: weekday for Monday to Friday, weekend for Saturday and Sunday. Five weekdays and two weekend days fall in every week, so weeks line up with the themes below. Swap ids to change the plan; ids missing from the catalog are filled with a similar-length session.",
+  "weeks": [
+    {"name": "Settle", "note": "Slow breathing with long exhales."},
+    {"name": "Wake up", "note": "Morning sessions that lift your energy."},
+    {"name": "Hold", "note": "Box breathing and your first breath holds."},
+    {"name": "Go deeper", "note": "Faster rounds and longer holds."},
+    {"name": "Finish", "note": "Two days to close it out."}
+  ],
+  "weekday": [
+    "yr_TS8nIKUU", "IumIKwyx8pg", "V4uB0drxLKE", "Q-uoKUmuNSY", "AMKW09EHs6I",
+    "5Ho04GadHWE", "42Tp-_IJfxg", "vBQOc5GG4b4", "znsmjryRW4k", "Gb9YxCC5WBw",
+    "iFNwQz-dt2k", "0BNejY1e9ik", "-XTv2snc21s", "NbPP_qvpAb8", "tIbekX8CCS4",
+    "wCSpJ485R9I", "tybOi4hjZFQ", "uYsZPs-1h38", "fgQhn7L4dZs", "LU6Oi80n5J4",
+    "c4VDnmtxXnA", "JoDKbXEUrvQ"
+  ],
+  "weekend": [
+    "vj8pQV1dCbs", "NwGtEMj54tI",
+    "WagPQeLQRkA", "RsBpVKlWBgg",
+    "6saiJYwaOTQ", "3ha1uBzcRtg",
+    "cKSYH-iBIcM", "SHYqIPqhAqQ",
+    "Qwtd7uGizKQ", "sJ3YzmDiIzA"
+  ]
+}

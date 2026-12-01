@@ -6,7 +6,8 @@ Sources, in order (later ones win on title and length):
   2. catalog.json           the last good build, so a blocked fetch loses nothing
   3. yt-dlp (with --fetch)  each channel's sources in data/channels.json
 
-Then data/overrides.json sets levels and tags by hand and hides videos.
+Then data/overrides.json sets levels and tags by hand and hides videos,
+and data/challenge.json (the curated 30-day plan) is copied in as is.
 
 Levels are inferred, not read from the videos: length sets a base
 (under 13 min beginner, 13-18 intermediate, 18+ experienced), words in
@@ -218,6 +219,19 @@ def main():
     order = {c["id"]: i for i, c in enumerate(channels)}
     out.sort(key=lambda r: (order[r["ch"]], r["sec"]))
 
+    challenge = None
+    cpath = DATA / "challenge.json"
+    if cpath.exists():
+        raw = json.loads(cpath.read_text(encoding="utf-8"))
+        have = {r["id"] for r in out}
+        challenge = {"weeks": raw.get("weeks", [])}
+        for k in ("weekday", "weekend"):
+            ids = raw.get(k, [])
+            gone = [x for x in ids if x not in have]
+            if gone:  # the page swaps in a session of similar length
+                print(f"! challenge {k}: not in the catalog: {', '.join(gone)}", file=sys.stderr)
+            challenge[k] = ids
+
     built = datetime.date.today().isoformat()
     if previous and previous.get("videos") == out and previous.get("built"):
         built = previous["built"]  # nothing changed: keep the date so git sees no diff
@@ -228,6 +242,8 @@ def main():
         "channels": [{"id": c["id"], "name": c["name"], "short": c["short"], "url": c["url"]} for c in channels],
         "videos": out,
     }
+    if challenge:
+        catalog["challenge"] = challenge
     OUT.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     counts = {c["id"]: sum(1 for r in out if r["ch"] == c["id"]) for c in channels}
     print(f"wrote {OUT.name}: {len(out)} sessions {counts}")

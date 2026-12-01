@@ -1,8 +1,9 @@
 # In · Ex · Now
 
 One page that pulls guided breathwork sessions from a handful of YouTube
-practitioners. Spin the wheel for a random pick, or browse the library by
-teacher, length, intensity or what a session is good for. No feed, no scrolling.
+practitioners. Spin the wheel for a random pick, browse the library by
+teacher, length, intensity or what a session is good for, or follow the 30-day
+challenge. No feed, no scrolling.
 
 ## How it works
 
@@ -44,6 +45,25 @@ To fix a level or tags, add it to `data/overrides.json`:
 ```
 
 Then run `python scripts/build_catalog.py` (or wait for Monday's refresh).
+
+## 30-day challenge
+
+`data/challenge.json` is a fixed, hand-picked plan: 22 weekday sessions (5 to
+15 min) and 10 weekend sessions (22 to 45 min), in order, under five themes
+(Settle, Wake up, Hold, Go deeper, Finish). The build copies it into
+`catalog.json`.
+
+Each calendar day from the start date takes the next session from the weekday
+or weekend list, so Saturdays and Sundays always get the long ones. A run holds
+8 to 10 weekend days, so when fewer fit, sessions drop from the middle of the
+list and the gentle start and the last two (the finale) always stay. If a
+session leaves the catalog, the page swaps in an unused one of similar length.
+
+Progress lives in the browser only (`localStorage` key `bw.challenge`: start
+date, the days marked done, and the 30 session ids picked at the start, so a
+started plan never changes under someone). No accounts. A session played to
+the end inside the page marks its day done; any day up to today can be marked
+or unmarked by hand.
 
 ## Channels
 
