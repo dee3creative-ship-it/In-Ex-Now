@@ -76,3 +76,7 @@ talks, podcasts and shorts off the wheel.
 `const EMBED = true` at the top of the script plays each session inside the
 page (youtube-nocookie, `rel=0`, our own end screen so no recommendations show).
 Set it to `false` to link out to YouTube instead.
+
+## Sharing image
+
+`og-image.jpg` (1200x630) is the link preview, set by the og: and twitter: tags in `index.html`. It is the wordmark in `og/wordmark-original.jpg`, scaled 1.5x and centred on the page background. The tags use absolute addresses on https://in-ex-now.pages.dev, so change them if the site moves to its own domain.
