@@ -40,7 +40,7 @@ LEVELS = ["beginner", "intermediate", "experienced"]
 
 UP = [
     r"retention", r"breath ?holds?", r"\bholds?\b", r"\bdmt\b", r"psychedel", r"tummo",
-    r"wim hof", r"kumbhaka", r"power breathing", r"breath of fire", r"kapalbhati",
+    r"wim hof", r"\bwhm\b", r"hormesis", r"hypoxic", r"kumbhaka", r"power breathing", r"breath of fire", r"kapalbhati",
     r"bhastrika", r"\b([4-9]|1\d) (guided )?rounds", r"intense|extreme", r"\bpowerful\b",
     r"natural high|feel high|get high", r"euphori", r"altered state", r"kundalini",
     r"\bjourney\b", r"conscious connected|holotropic",
@@ -50,7 +50,7 @@ DOWN = [
     r"resonan", r"\bhrv\b", r"exhale", r"gentle", r"\beasy\b", r"\bslow", r"nervous system",
     r"anxiety", r"panic", r"stress", r"humming|bhramari", r"nadi shodhana|alternate nostril",
     r"nsdr|yoga nidra|non-sleep", r"\b6[- ]?(3[- ]?)?9\b", r"\bsigh", r"mindful", r"triangle",
-    r"unwind|soothe|\bpeace", r"grounding", r"vagus", r"\byin\b", r"no hyperventilation",
+    r"unwind|soothe|\bpeace|wind[- ]down", r"grounding", r"vagus", r"\byin\b", r"no hyperventilation",
     r"heart focus|loving kindness|gratitude", r"parasympathetic",
 ]
 # What a session is good for: id, label, one-line note, title words.
@@ -58,23 +58,25 @@ TAGS = [
     ("calm", "Calm", "Stress, anxiety, settling down",
      r"\bcalm|stress|anxi|panic|relax|sooth|nervous system|vagus|parasympathetic|\bpeace|quiet|unwind|overthink|racing mind"
      r"|cortisol|\bchill|\bsigh|coheren|resonan|\bhrv\b|box breath|4[- ]?7[- ]?8|\b478\b|\b6[- ]?(3[- ]?)?9\b|\b3-7\b|2:1"
-     r"|ground|balanc|blood pressure|cooling|humming|bhramari|nadi shodhana|alternate nostril|do nothing|chaos|\bslow\b(?! pace)|restore"
+     r"|ground|balanc|blood pressure|cooling|fears?\b|monkey mind|humming|bhramari|nadi shodhana|alternate nostril|do nothing|chaos|\bslow\b(?! pace)|restore"
      r"|6 breaths a minute|mindful|meditation|anchor|heal naturally"),
     ("sleep", "Sleep", "Winding down, rest, falling asleep",
-     r"sleep|insomnia|bed ?time|night ?time|evening|nidra|nsdr|non-sleep|rest & repair|release the day"),
+     r"sleep|insomnia|bed ?time|night ?time|evening|nidra|nsdr|non-sleep|rest & repair|release the day|wind[- ]down"),
     ("energy", "Energy", "Waking up, a lift, mornings",
      r"energ|morning|\bwake|\bawake\b|coffee|(?<!hrv )boost|motivat|metabolism|activat|kapalbhati|bhastrika|breath of fire|\bpower|elevate"
-     r"|inner fire|alpha ready|altitude|electronic|start your day|vitality"),
+     r"|inner fire|alpha ready|altitude|electronic|start your day|start the day|vitality|recharge"),
     ("focus", "Focus", "Clear head, presence, getting in the zone",
-     r"focus|clarity|concentrat|presence|in the moment|awareness|into the zone|flow state|mental|overthink|racing mind"),
+     r"focus|clarity|concentrat|presence|in the moment|awareness|into the zone|flow state|mental|overthink|racing mind"
+     r"|procrastinat|productiv|attention|monk-mode|monkey mind|brain"),
     ("mood", "Mood", "Lifting your mood, heart and gratitude",
      r"depress|dopamine|happ|\bjoy|gratitude|\bheart\b|heart opening|\blove|positiv|\bmood|emotion|feel better|feel amazing"
-     r"|euphori|bliss|natural high|naturally high|feel high|get high|high naturally|anger|loving kindness|abundance|manifest"),
+     r"|euphori|bliss|natural high|naturally high|feel high|get high|high naturally|anger|loving kindness|abundance|manifest"
+     r"|purpose|potential|limiting beliefs|confiden"),
     ("release", "Deep release", "Longer journeys, DMT-style and emotional release",
      r"\bdmt\b|psychedel|(?<!yoga )journey|trauma|kundalini|altered state|transform|shamanic|awakening|let go"
      r"|stuck energy|somatic|pineal|subconscious|expansion|reprogram|emotional|release (?:what|anger|of dmt)|dmt release"),
     ("resilience", "Resilience", "Breath holds, Wim Hof style, lungs and immunity",
-     r"wim hof|retention|breath ?holds?|\bholds\b|tummo|kumbhaka|immun|lung capacity|oxygenat|navy seal|resilien|diaphragm"
+     r"wim hof|\bwhm\b|hormesis|hypoxic|ice bath|retention|breath ?holds?|\bholds\b|tummo|kumbhaka|immun|lung capacity|oxygenat|navy seal|resilien|diaphragm"
      r"|lymph|detox|\bcold\b|strength|winter|nitric oxide"),
     ("daily", "Daily practice", "Everyday routines and courses",
      r"daily|every ?day|routine|challenge|\bday \d|tutorial|simple|practice"),

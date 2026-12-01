@@ -1,6 +1,26 @@
 {
   "_how": "levels: video id -> beginner | intermediate | experienced. tags: video id -> list of calm, sleep, energy, focus, mood, release, resilience, daily. hide: video ids to drop.",
-  "levels": {},
-  "tags": {},
+  "levels": {
+    "ow0H14hqwL4": "intermediate",
+    "BqLDxLzw6Pk": "intermediate",
+    "eywBKVyL8CY": "intermediate",
+    "8c32LJbcJqw": "intermediate",
+    "RgPmF7hptXY": "intermediate",
+    "l-LH7KGYijY": "intermediate"
+  },
+  "tags": {
+    "BqLDxLzw6Pk": [
+      "resilience",
+      "daily"
+    ],
+    "X1oK8_5mF2s": [
+      "resilience",
+      "daily"
+    ],
+    "hmJZuNjUwI8": [
+      "calm",
+      "daily"
+    ]
+  },
   "hide": []
 }

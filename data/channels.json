@@ -4,7 +4,9 @@
     "name": "Breathe With Sandy",
     "short": "Sandy",
     "url": "https://www.youtube.com/@BreatheWithSandy",
-    "sources": ["https://www.youtube.com/@BreatheWithSandy/videos"],
+    "sources": [
+      "https://www.youtube.com/@BreatheWithSandy/videos"
+    ],
     "exclude": "podcast|q&a|\\blive\\b(?! in)|interview|explained|mistakes|\\btips\\b|vlog|trailer|announce"
   },
   {
@@ -12,7 +14,9 @@
     "name": "Wim Hof",
     "short": "Wim Hof",
     "url": "https://www.youtube.com/@wimhof1",
-    "sources": ["https://www.youtube.com/playlist?list=PL2WKxL9enbZRWkyRNWqu9-G65-aIG4Dr1"],
+    "sources": [
+      "https://www.youtube.com/playlist?list=PL2WKxL9enbZRWkyRNWqu9-G65-aIG4Dr1"
+    ],
     "include": "guided|breathing|breathwork",
     "exclude": "telugu|hindi|tamil|bengali|marathi|español|spanish|deutsch|german|français|french|italiano|italian|portugu|polski|polish|nederlands|dutch|russian|türk|turkish|arab|japan|chinese|korean|czech|greek|hungar|roman|swed|norw|dansk|danish|suomi|finnish|hebrew|thai|viet|indones|malay|ukrain",
     "latin_only": true
@@ -37,7 +41,9 @@
     "name": "Breathwork Beats",
     "short": "Breathwork Beats",
     "url": "https://www.youtube.com/@BreathworkBeats",
-    "sources": ["https://www.youtube.com/@BreathworkBeats/videos"],
+    "sources": [
+      "https://www.youtube.com/@BreathworkBeats/videos"
+    ],
     "exclude": "teachers? version|instrumental|music[- ]only|facilitator|coach training|certif|how to do breathwork"
   },
   {
@@ -45,7 +51,9 @@
     "name": "Othership",
     "short": "Othership",
     "url": "https://www.youtube.com/@Othership",
-    "sources": ["https://www.youtube.com/@Othership/videos"],
+    "sources": [
+      "https://www.youtube.com/@Othership/videos"
+    ],
     "include": "breath",
     "exclude": "for kids|bolt score|touched[- ]down|landing|opening|trailer|sauna tour"
   },
@@ -54,7 +62,9 @@
     "name": "Jesse Coomer · The Breathwork Channel",
     "short": "Jesse Coomer",
     "url": "https://www.youtube.com/@breathworkchannel",
-    "sources": ["https://www.youtube.com/@breathworkchannel/videos"],
+    "sources": [
+      "https://www.youtube.com/@breathworkchannel/videos"
+    ],
     "include": "follow along|guided|routine|practice|reset|breathing for|breath for|breathwork for|\\d[- ]minute",
     "exclude": "\\?|stud(y|ies)|explained|science|\\bwhy\\b|\\bwhat\\b|mistakes|how to breathe|\\bis the\\b|\\bdoes\\b|\\bcan\\b|review|podcast|interview",
     "cap": "intermediate"
@@ -64,7 +74,9 @@
     "name": "The School of Breath",
     "short": "School of Breath",
     "url": "https://www.youtube.com/@TheSchoolofBreath",
-    "sources": ["https://www.youtube.com/@TheSchoolofBreath/videos"],
+    "sources": [
+      "https://www.youtube.com/@TheSchoolofBreath/videos"
+    ],
     "include": "breath|pranayama|kapalbhati|bhramari|nadi|tummo|kumbhaka",
     "exclude": "sequence|body scan|self-criticism|mantra|benefits|mistakes|explained|science|\\bwhy\\b|what is|how to do|podcast|interview",
     "cap": "intermediate"
@@ -82,5 +94,17 @@
     "include": "pranayama|breath",
     "exclude": "asana|yoga for|hindi|announce|benefits|explained|how to|mistakes|\\?",
     "cap": "intermediate"
+  },
+  {
+    "id": "kitarowaga",
+    "name": "Kitaro Waga",
+    "short": "Kitaro Waga",
+    "url": "https://www.youtube.com/@KitaroWaga",
+    "sources": [
+      "https://www.youtube.com/@KitaroWaga/search?query=guided",
+      "https://www.youtube.com/@KitaroWaga/videos"
+    ],
+    "include": "guided|breathwork|breathing|breathe",
+    "exclude": "qi ?gong|kung fu|nsdr|nidra|podcast|resolutions|mistake|habit|age faster|changed my|why you|this is why|learn these|how to|understood|\\?"
   }
 ]
