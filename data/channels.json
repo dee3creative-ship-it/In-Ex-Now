@@ -106,5 +106,16 @@
     ],
     "include": "guided|breathwork|breathing|breathe",
     "exclude": "qi ?gong|kung fu|nsdr|nidra|podcast|resolutions|mistake|habit|age faster|changed my|why you|this is why|learn these|how to|understood|\\?"
+  },
+  {
+    "id": "shivarasa",
+    "name": "SHIVARASA",
+    "short": "SHIVARASA",
+    "url": "https://www.youtube.com/@SHIVARASA",
+    "sources": [
+      "https://www.youtube.com/playlist?list=PLUluBGKstbUSGNcHD8ftHwBsiJAJKbTn4"
+    ],
+    "include": "breath",
+    "exclude": "hypnosis|sleep transformation|study sounds|music|visualization"
   }
 ]
