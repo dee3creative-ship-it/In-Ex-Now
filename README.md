@@ -80,3 +80,16 @@ Set it to `false` to link out to YouTube instead.
 ## Sharing image
 
 `og-image.jpg` (1200x630) is the link preview, set by the og: and twitter: tags in `index.html`. It is the wordmark in `og/wordmark-original.jpg`, scaled 1.5x and centred on the page background. The tags use absolute addresses on https://in-ex-now.pages.dev, so change them if the site moves to its own domain.
+
+## Sharing a session
+
+Every session has its own link, `/?s=VIDEO_ID`. Opening one shows that session
+with "Back to library" under it, and the address bar switches to it whenever a
+session is playing. The Share button on the session screen opens the phone's
+share sheet (Messages, Mail and so on) with the session's name and link; on a
+computer without one it copies the link.
+
+`functions/_middleware.js` (a Cloudflare Pages Function, limited to `/` by
+`_routes.json`) gives those links their own preview: the session's title,
+teacher, length and YouTube thumbnail in place of the wordmark. If anything
+goes wrong there, the page goes out unchanged with the usual preview.

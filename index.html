@@ -295,7 +295,9 @@ details.grp { border-bottom: 1px solid var(--line); }
 }
 .veil p { margin: 0; font: 500 21px/1.35 var(--serif); max-width: 30ch; }
 .veil .btn.ghost { color: #ecebe6; border-color: rgba(236, 235, 230, .4); }
-.focus .actions { margin-top: 0; }
+.focus .actions { margin-top: 0; align-items: center; }
+.btn .share-ico { width: 18px; height: 18px; flex: none; }
+.share-note { color: var(--muted); font-size: 14px; }
 .outnote { color: var(--muted); font-size: 14px; margin: 0; }
 .outnote a { color: var(--accent); }
 
@@ -522,6 +524,8 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     <p class="outnote" id="outnote" hidden>Your session is playing on YouTube in a new tab. <a id="reopen" href="#" target="_blank" rel="noopener">Open it again</a></p>
     <div class="actions">
       <button class="btn primary" id="focusAgain" type="button">Spin again</button>
+      <button class="btn ghost" id="share" type="button"><svg class="share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>Share</button>
+      <span class="share-note" id="shareNote" role="status" aria-live="polite"></span>
     </div>
   </section>
 
@@ -585,7 +589,8 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   if (!Array.isArray(state.recent)) state.recent = [];
   if (!GROUP_BY.some(g => g.id === state.groupBy)) state.groupBy = "ch";
   let segs = [], fresh = false, spinning = false, angle = 0, flick = 0, current = null, player = null;
-  let focusFrom = "spin", savedY = 0;
+  let focusFrom = "spin", savedY = 0, shown = null;
+  const BASE_TITLE = "In · Ex · Now";   // a shared link arrives with the session in <title>
   const openGroups = {};   // what the person opened or closed in the library, per grouping
 
   // ---------- helpers ----------
@@ -1324,6 +1329,11 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   function enterFocus(v, from) {
     focusFrom = from === "library" || from === "challenge" ? from : "spin";
     savedY = window.scrollY || 0;
+    shown = v;
+    $("shareNote").textContent = "";
+    // the address bar points at this session, so a copied link opens it too
+    try { history.replaceState(null, "", location.pathname + "?s=" + encodeURIComponent(v.id)); } catch (e) { /* file:// */ }
+    document.title = cleanTitle(v) + " · " + BASE_TITLE;
     remember(v);
     fillSession(v, "f");
     $("focusAgain").textContent = focusFrom === "library" ? "Back to library" : focusFrom === "challenge" ? "Back to challenge" : "Spin again";
@@ -1343,6 +1353,9 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   }
   function leaveFocus() {
     stopPlayer();
+    shown = null;
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// */ }
+    document.title = BASE_TITLE;
     $("focus").hidden = true;
     $("top").hidden = false; $("views").hidden = false; $("stage").hidden = false; $("foot").hidden = false;
   }
@@ -1435,6 +1448,36 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     $("wheel").scrollIntoView({ block: "center", behavior: "auto" });
     requestAnimationFrame(() => requestAnimationFrame(spin));
   });
+  // ---------- share ----------
+  function sessionUrl(v) { return location.origin + location.pathname + "?s=" + encodeURIComponent(v.id); }
+  function shareText(v) {
+    const c = chInfo[v.ch];
+    return ["Try this breathwork session: " + cleanTitle(v), c ? c.name : "", minutes(v)].filter(Boolean).join(" · ");
+  }
+  let noteTimer = 0;
+  function shareNote(text) {
+    $("shareNote").textContent = text;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { $("shareNote").textContent = ""; }, 4000);
+  }
+  $("share").addEventListener("click", async () => {
+    const v = shown;
+    if (!v) return;
+    const url = sessionUrl(v), text = shareText(v);
+    // iPhone and Android: the system share sheet, where Messages is one tap
+    if (navigator.share) {
+      try { await navigator.share({ title: cleanTitle(v), text, url }); }
+      catch (e) { /* closed the sheet */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      shareNote("Link copied");
+    } catch (e) {
+      location.href = "sms:?&body=" + encodeURIComponent(text + " " + url);
+    }
+  });
+
   $("sound").addEventListener("click", () => {
     state.sound = !state.sound;
     store.set("sound", state.sound);
@@ -1518,6 +1561,18 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     f.append(p1, p2);
   }
 
+  // a shared link (?s=VIDEO_ID) opens that session, with Back to library underneath
+  function openShared() {
+    let id = null;
+    try { id = new URLSearchParams(location.search).get("s"); } catch (e) { return; }
+    if (!id) return;
+    const v = cat.videos.find(x => x.id === id);
+    if (!v) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* ignore */ } return; }
+    setView("library");
+    current = v;
+    enterFocus(v, "library");
+  }
+
   fetch("catalog.json", { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(data => {
@@ -1541,6 +1596,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
       $("cDate").min = ymd(addDays(t0, -(CH_DAYS - 1)));
       $("cDate").max = ymd(addDays(t0, 60));
       setView(state.view);
+      openShared();
     })
     .catch(() => {
       setCue("Couldn't load the session list. Refresh to try again.");
