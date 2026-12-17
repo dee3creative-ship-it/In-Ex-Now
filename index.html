@@ -176,7 +176,7 @@ button:disabled { cursor: default; }
   content: ""; position: absolute; left: 12%; right: 12%; bottom: -1%; height: 9%; z-index: 0; pointer-events: none;
   background: radial-gradient(closest-side, rgba(0, 0, 0, .26), rgba(0, 0, 0, 0));
 }
-.tilt { position: absolute; inset: 0; z-index: 1; transform: rotateX(19deg) scale(.95); transform-origin: 50% 54%; transform-style: preserve-3d; }
+.tilt { position: absolute; inset: 0; z-index: 1; transform: rotateX(24deg) scale(.95); transform-origin: 50% 54%; transform-style: preserve-3d; }
 .wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .seg path { transition: opacity .35s; }
 .seg.dim path { opacity: .3; }
@@ -528,7 +528,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
               <stop offset=".36" style="stop-color: var(--accent)"/><stop offset="1" style="stop-color: var(--accent)"/>
             </linearGradient>
           </defs>
-          <circle cx="0" cy="11" r="193" fill="url(#wEdge)"/>
+          <circle cx="0" cy="14" r="193" fill="url(#wEdge)"/>
           <circle r="193" fill="url(#wBrass)"/>
           <circle r="186" fill="none" stroke="#5a3e0d" stroke-width="1.2" opacity=".7"/>
           <g id="rot"></g>
@@ -537,12 +537,12 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
           <path d="M-128 -104 A164 164 0 0 1 72 -150 A150 150 0 0 0 -128 -104 Z" fill="#fff" opacity=".14" pointer-events="none"/>
           <circle r="59" fill="url(#wBrass)" stroke="#5a3e0d" stroke-width="1"/>
           <g id="mount">
-            <path d="M-17 -209 H17 Q20 -209 20 -205 V-190 Q20 -184 13 -184 H-13 Q-20 -184 -20 -190 V-205 Q-20 -209 -17 -209 Z" fill="url(#wBrass)" stroke="#5a3e0d" stroke-width="1"/>
+            <path d="M-22 -212 H22 Q26 -212 26 -208 V-191 Q26 -184 18 -184 H-18 Q-26 -184 -26 -191 V-208 Q-26 -212 -22 -212 Z" fill="url(#wBrass)" stroke="#5a3e0d" stroke-width="1"/>
           </g>
           <g class="pointer" id="pointer">
-            <path d="M-8 -196 C-8 -183 -6.5 -172 -3.5 -160 Q0 -153 3.5 -160 C6.5 -172 8 -183 8 -196 Z" fill="#000" opacity=".28" transform="translate(3 4)"/>
-            <path d="M-8 -196 C-8 -183 -6.5 -172 -3.5 -160 Q0 -153 3.5 -160 C6.5 -172 8 -183 8 -196 Z" fill="url(#wFlap)" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
-            <circle cx="0" cy="-196" r="4.2" fill="url(#wPeg)" stroke="#3a3b40" stroke-width=".8"/>
+            <path d="M-11 -198 C-11 -182 -8 -168 -4.5 -156 Q0 -148 4.5 -156 C8 -168 11 -182 11 -198 Z" fill="#000" opacity=".28" transform="translate(3 4)"/>
+            <path d="M-11 -198 C-11 -182 -8 -168 -4.5 -156 Q0 -148 4.5 -156 C8 -168 11 -182 11 -198 Z" fill="url(#wFlap)" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+            <circle cx="0" cy="-196" r="5" fill="url(#wPeg)" stroke="#3a3b40" stroke-width=".8"/>
           </g>
         </svg>
         <button class="hub" id="spin" type="button" disabled>Pick a time</button>
@@ -935,8 +935,8 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     }
     for (let i = 0; i < n; i++) {
       const [x, y] = pt(PEG_R, i * s);
-      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 5.4, fill: "#000", opacity: .28 }, rot);   // its socket
-      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 4, fill: "url(#wPeg)", stroke: "#3a3b40", "stroke-width": .7 }, rot);
+      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 6, fill: "#000", opacity: .3 }, rot);   // its socket
+      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 4.8, fill: "url(#wPeg)", stroke: "#3a3b40", "stroke-width": .7 }, rot);
     }
     rot.setAttribute("transform", `rotate(${angle.toFixed(3)})`);
   }
