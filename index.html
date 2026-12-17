@@ -168,28 +168,38 @@ button:disabled { cursor: default; }
 .lung .fill { fill: var(--accent); }
 .chip[aria-pressed="false"] .lung .fill { fill: var(--muted); opacity: .45; }
 
-/* Wheel */
+/* Wheel: a game-show wheel seen from a little above. The face tilts back, its brass
+   edge shows below, the light stays put while the face turns, and a flapper rides the pegs. */
 .wheel-col { display: grid; justify-items: center; gap: 14px; }
-.wheel { position: relative; width: min(100%, 460px); aspect-ratio: 1; }
+.wheel { position: relative; width: min(100%, 460px); aspect-ratio: 1; perspective: 1200px; perspective-origin: 50% 0%; }
+.wheel::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: -1%; height: 9%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .26), rgba(0, 0, 0, 0));
+}
+.tilt { position: absolute; inset: 0; z-index: 1; transform: rotateX(19deg) scale(.95); transform-origin: 50% 54%; transform-style: preserve-3d; }
 .wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .seg path { transition: opacity .35s; }
-.seg.dim path { opacity: .28; }
+.seg.dim path { opacity: .3; }
 .seg.dim text { opacity: .5; }
-.seg.win path { stroke: var(--text); stroke-width: 3; }
+.seg.win path { stroke: #fff1c2; stroke-width: 3.5; }
 .seg-name { fill: #ffffff; font-family: "Hanken Grotesk", system-ui, sans-serif; font-weight: 600; }
-.seg-min { fill: rgba(255, 255, 255, .8); font-family: "Hanken Grotesk", system-ui, sans-serif; font-weight: 500; font-size: 11.5px; }
-.peg { fill: var(--bg); }
-.rim { fill: none; stroke: var(--text); stroke-width: 1.5; }
-.rim-in { display: none; }
-.pointer path { fill: var(--accent); stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; }
+.seg-min { fill: rgba(255, 255, 255, .82); font-family: "Hanken Grotesk", system-ui, sans-serif; font-weight: 500; font-size: 11.5px; }
 .hub {
-  position: absolute; left: 50%; top: 50%; width: 25%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border-radius: 50%; border: 0; background: var(--text); color: var(--bg);
+  position: absolute; left: 50%; top: 50%; width: 25%; aspect-ratio: 1; transform: translate(-50%, -50%) translateZ(18px);
+  border-radius: 50%; border: 0; color: var(--bg);
+  background: radial-gradient(circle at 36% 28%, #5c5f6a 0%, #26272c 42%, #0c0d0f 100%);
   font: 500 clamp(18px, 5vw, 24px)/1.05 var(--serif); letter-spacing: -0.01em;
-  box-shadow: 0 0 0 6px var(--bg);
+  box-shadow: 0 0 0 4px #b98a2e, 0 0 0 5.5px #6b4a12, 0 6px 14px rgba(0, 0, 0, .38), inset 0 2px 3px rgba(255, 255, 255, .22), inset 0 -4px 8px rgba(0, 0, 0, .45);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .5);
   display: grid; place-items: center; padding: 6px; text-align: center;
 }
-.hub:disabled { background: var(--surface-2); color: var(--muted); font: 500 12.5px/1.25 "Hanken Grotesk", system-ui, sans-serif; }
+:root[data-theme="dark"] .hub { color: var(--text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hub { color: var(--text); } }
+.hub:not(:disabled):active { transform: translate(-50%, -50%) translateZ(12px) scale(.97); }
+.hub:disabled {
+  background: radial-gradient(circle at 36% 28%, #ffffff 0%, #ecebe5 45%, #c9c7bd 100%); color: #45464d; text-shadow: none;
+  font: 500 12.5px/1.25 "Hanken Grotesk", system-ui, sans-serif;
+}
 .cue { margin: 4px 0 0; min-height: 1.5em; font: 400 italic 19px/1.4 var(--serif); color: var(--text); text-align: center; }
 .count { margin: -6px 0 0; color: var(--muted); font-size: 13.5px; text-align: center; min-height: 1.3em; }
 
@@ -491,13 +501,52 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
 
     <section class="wheel-col" id="wheelCol" role="tabpanel" aria-labelledby="tabSpin">
       <div class="wheel">
-        <svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Breathwork wheel">
-          <circle class="rim" r="181"/>
+        <div class="tilt">
+        <svg id="wheel" viewBox="-208 -208 416 416" role="img" aria-label="Breathwork wheel">
+          <defs>
+            <linearGradient id="wBrass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fbe7a6"/><stop offset=".22" stop-color="#d9a940"/><stop offset=".48" stop-color="#8f6216"/>
+              <stop offset=".7" stop-color="#e5bd5c"/><stop offset="1" stop-color="#7a5212"/>
+            </linearGradient>
+            <linearGradient id="wEdge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#2e2006"/><stop offset=".3" stop-color="#7d5718"/><stop offset=".5" stop-color="#b48434"/>
+              <stop offset=".7" stop-color="#7d5718"/><stop offset="1" stop-color="#2e2006"/>
+            </linearGradient>
+            <radialGradient id="wPeg" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d8d9de"/><stop offset="1" stop-color="#5d5f66"/>
+            </radialGradient>
+            <radialGradient id="wShade" cx="0" cy="0" r="176" gradientUnits="userSpaceOnUse">
+              <stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".07"/>
+              <stop offset="1" stop-color="#000" stop-opacity=".3"/>
+            </radialGradient>
+            <linearGradient id="wLight" x1="-176" y1="-176" x2="176" y2="176" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/>
+            </linearGradient>
+            <linearGradient id="wFlap" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: var(--accent)"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".9"/>
+              <stop offset=".36" style="stop-color: var(--accent)"/><stop offset="1" style="stop-color: var(--accent)"/>
+            </linearGradient>
+          </defs>
+          <circle cx="0" cy="11" r="193" fill="url(#wEdge)"/>
+          <circle r="193" fill="url(#wBrass)"/>
+          <circle r="186" fill="none" stroke="#5a3e0d" stroke-width="1.2" opacity=".7"/>
           <g id="rot"></g>
-          <circle class="rim-in" r="176"/>
-          <g class="pointer" id="pointer"><path d="M0 -150 L-14 -186 Q0 -199 14 -186 Z"/></g>
+          <circle r="176" fill="url(#wShade)" pointer-events="none"/>
+          <circle r="176" fill="url(#wLight)" pointer-events="none"/>
+          <path d="M-128 -104 A164 164 0 0 1 72 -150 A150 150 0 0 0 -128 -104 Z" fill="#fff" opacity=".14" pointer-events="none"/>
+          <circle r="59" fill="url(#wBrass)" stroke="#5a3e0d" stroke-width="1"/>
+          <g id="mount">
+            <path d="M-17 -209 H17 Q20 -209 20 -205 V-190 Q20 -184 13 -184 H-13 Q-20 -184 -20 -190 V-205 Q-20 -209 -17 -209 Z" fill="url(#wBrass)" stroke="#5a3e0d" stroke-width="1"/>
+          </g>
+          <g class="pointer" id="pointer">
+            <path d="M-8 -196 C-8 -183 -6.5 -172 -3.5 -160 Q0 -153 3.5 -160 C6.5 -172 8 -183 8 -196 Z" fill="#000" opacity=".28" transform="translate(3 4)"/>
+            <path d="M-8 -196 C-8 -183 -6.5 -172 -3.5 -160 Q0 -153 3.5 -160 C6.5 -172 8 -183 8 -196 Z" fill="url(#wFlap)" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+            <circle cx="0" cy="-196" r="4.2" fill="url(#wPeg)" stroke="#3a3b40" stroke-width=".8"/>
+          </g>
         </svg>
         <button class="hub" id="spin" type="button" disabled>Pick a time</button>
+        </div>
       </div>
       <p class="cue" id="cue" aria-live="polite">Pick how long you have, then spin.</p>
       <p class="count"><span id="count"></span> <button class="link" id="toLib" type="button" hidden>See the list</button></p>
@@ -556,7 +605,9 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   };
   const SPARE = ["#4b5163", "#6b5440", "#3f6460", "#634260"];
   const NS = "http://www.w3.org/2000/svg";
-  const R = 176;
+  const R = 176, PEG_R = 169;
+  // the flapper: hangs from a pin above the rim, its tip reaches into the ring of pegs
+  const PIVOT_Y = -196, FLAP_MAX = 27, CONTACT = 3.2;
   const MAX_SEGS = 12, MIN_SEGS = 6, RECENT = 5;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -588,7 +639,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   };
   if (!Array.isArray(state.recent)) state.recent = [];
   if (!GROUP_BY.some(g => g.id === state.groupBy)) state.groupBy = "ch";
-  let segs = [], fresh = false, spinning = false, angle = 0, flick = 0, current = null, player = null;
+  let segs = [], fresh = false, spinning = false, angle = 0, flap = 0, flapV = 0, current = null, player = null;
   let focusFrom = "spin", savedY = 0, shown = null;
   const BASE_TITLE = "In · Ex · Now";   // a shared link arrives with the session in <title>
   const openGroups = {};   // what the person opened or closed in the library, per grouping
@@ -663,17 +714,33 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
       if (ac.state === "suspended") ac.resume();
     } catch (e) { ac = null; }
   }
-  function tick() {
+  // the flapper slapping a peg: a short burst of filtered noise over a small wooden knock
+  let clack = null;
+  function tick(speed) {
     if (!state.sound || !ac) return;
     try {
-      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      if (!clack) {
+        const n = Math.floor(ac.sampleRate * 0.03);
+        clack = ac.createBuffer(1, n, ac.sampleRate);
+        const d = clack.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+      }
+      const t = ac.currentTime;
+      const loud = 0.7 + 0.3 * Math.min(1, (speed || 0) / 0.6);   // a slow last click is a touch softer
+      const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g1 = ac.createGain();
+      src.buffer = clack;
+      bp.type = "bandpass"; bp.frequency.value = 2300 + Math.random() * 600; bp.Q.value = 1.6;
+      g1.gain.value = 0.32 * loud;
+      src.connect(bp).connect(g1).connect(ac.destination);
+      src.start(t);
+      const o = ac.createOscillator(), g2 = ac.createGain();
       o.type = "triangle";
-      o.frequency.setValueAtTime(1500, t);
-      o.frequency.exponentialRampToValueAtTime(650, t + 0.03);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.045, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      o.connect(g).connect(ac.destination);
+      o.frequency.setValueAtTime(900, t);
+      o.frequency.exponentialRampToValueAtTime(320, t + 0.035);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(0.05 * loud, t + 0.003);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g2).connect(ac.destination);
       o.start(t); o.stop(t + 0.06);
     } catch (e) { /* ignore */ }
   }
@@ -849,7 +916,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
       svgEl("path", {
         d: `M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${s > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`,
         fill: v ? colorFor(v.ch) : (i % 2 ? "var(--seg-a)" : "var(--seg-b)"),
-        stroke: "var(--bg)", "stroke-width": 2, "stroke-linejoin": "round",
+        stroke: "#d6a744", "stroke-width": 2, "stroke-linejoin": "round",
       }, g);
       if (!v) continue;
       const mid = i * s + s / 2;
@@ -867,8 +934,9 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
       } catch (e) { /* not rendered yet */ }
     }
     for (let i = 0; i < n; i++) {
-      const [x, y] = pt(R - 7, i * s);
-      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 3.2 }, rot);
+      const [x, y] = pt(PEG_R, i * s);
+      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 5.4, fill: "#000", opacity: .28 }, rot);   // its socket
+      svgEl("circle", { class: "peg", cx: x.toFixed(2), cy: y.toFixed(2), r: 4, fill: "url(#wPeg)", stroke: "#3a3b40", "stroke-width": .7 }, rot);
     }
     rot.setAttribute("transform", `rotate(${angle.toFixed(3)})`);
   }
@@ -1245,9 +1313,9 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
     const tIn = reduce ? 0 : 750, tOut = reduce ? 700 : 5400;
     spinning = true; paintHub();
     setCue(reduce ? "Spinning…" : "Inhale…");
-    const rot = $("rot"), pointer = $("pointer");
+    const rot = $("rot");
     const t0 = performance.now();
-    let lastIdx = Math.floor(angle / s), lastTick = 0, phase = "in";
+    let prev = angle, prevT = t0, lastTick = 0, phase = "in";
     function frame(now) {
       const t = now - t0;
       if (t < tIn) {
@@ -1258,23 +1326,50 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
         angle = wind + (end - wind) * exhale(Math.min(1, (t - tIn) / tOut));
       }
       rot.setAttribute("transform", `rotate(${angle.toFixed(3)})`);
-      const idx = Math.floor(angle / s);
-      if (idx !== lastIdx) {
-        lastIdx = idx;
-        if (now - lastTick > 28) { tick(); lastTick = now; if (!reduce) flick = -18; }
+      if (Math.floor(angle / s) !== Math.floor(prev / s) && now - lastTick > 28) {
+        tick(Math.abs(angle - prev) / Math.max(1, now - prevT));
+        lastTick = now;
       }
-      flick *= 0.8;
-      pointer.setAttribute("transform", `rotate(${flick.toFixed(2)} 0 -186)`);
+      moveFlap(prev, angle, (now - prevT) / 1000, s);
+      prev = angle; prevT = now;
       if (t < tIn + tOut) requestAnimationFrame(frame);
       else finish(w);
     }
     requestAnimationFrame(frame);
   }
+  // A peg near the top pushes the flapper aside; once it slips past, the flapper
+  // springs back and wobbles. Fast spins knock it before it can settle.
+  function moveFlap(a0, a1, dt, s) {
+    if (reduce) return;
+    const dir = Math.sign(a1 - a0);
+    const r = mod(a1) % s, q = r > s / 2 ? r - s : r;   // nearest peg, degrees from the top
+    let push = null;
+    if (dir && Math.abs(q) < CONTACT) push = -dir * FLAP_MAX * Math.min(1, (q * dir + CONTACT) / (2 * CONTACT));
+    else if (dir && Math.floor(a1 / s) !== Math.floor(a0 / s)) { flap = -dir * FLAP_MAX; flapV = 0; }
+    for (let h = Math.min(dt, 0.05); h > 0; h -= 0.004) {
+      const k = Math.min(h, 0.004);
+      flapV += (-2600 * flap - 24 * flapV) * k;
+      flap += flapV * k;
+    }
+    if (push !== null && (push < 0 ? flap > push : flap < push)) { flap = push; flapV = 0; }
+    $("pointer").setAttribute("transform", `rotate(${flap.toFixed(2)} 0 ${PIVOT_Y})`);
+  }
+  function settleFlap() {
+    let last = performance.now();
+    function step(now) {
+      if (spinning) return;
+      moveFlap(angle, angle, (now - last) / 1000, 360 / (segs.length || 12));
+      last = now;
+      if (Math.abs(flap) > 0.05 || Math.abs(flapV) > 0.5) requestAnimationFrame(step);
+      else { flap = flapV = 0; $("pointer").setAttribute("transform", `rotate(0 0 ${PIVOT_Y})`); }
+    }
+    requestAnimationFrame(step);
+  }
   function finish(w) {
     spinning = false;
     angle = mod(angle);
     $("rot").setAttribute("transform", `rotate(${angle.toFixed(3)})`);
-    $("pointer").setAttribute("transform", "rotate(0 0 -186)");
+    settleFlap();
     const groups = document.querySelectorAll("#rot .seg");
     groups.forEach((g, i) => g.classList.add(i === w ? "win" : "dim"));
     const peg = document.querySelector("#rot .peg");
