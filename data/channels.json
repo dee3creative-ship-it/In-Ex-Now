@@ -117,5 +117,16 @@
     ],
     "include": "breath",
     "exclude": "hypnosis|sleep transformation|study sounds|music|visualization"
+  },
+  {
+    "id": "joda",
+    "name": "Elevate with JODA",
+    "short": "JODA",
+    "url": "https://www.youtube.com/@ElevatewithJODA",
+    "sources": [
+      "https://www.youtube.com/@ElevatewithJODA/videos"
+    ],
+    "include": "breath",
+    "exclude": "\\bmix\\b|atem|minuten|geführt|\\bmorgen\\b|\\benergie\\b|loslassen|klären|\\bdich\\b|\\bfür\\b|\\bund\\b|\\boder\\b"
   }
 ]

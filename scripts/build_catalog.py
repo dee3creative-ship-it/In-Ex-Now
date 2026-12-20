@@ -179,8 +179,14 @@ def main():
         try:
             previous = json.loads(OUT.read_text(encoding="utf-8"))
             for v in previous.get("videos", []):
-                if v["ch"] in by_id and v["id"] not in videos:
+                if v["ch"] not in by_id:
+                    continue
+                if v["id"] not in videos:
                     videos[v["id"]] = {"id": v["id"], "ch": v["ch"], "title": v["title"], "sec": v["sec"], "approx": v.get("approx", False)}
+                elif not v.get("approx"):
+                    # a weekly --fetch already wrote YouTube's own title and exact length:
+                    # keep them, so a build without --fetch never undoes the refresh
+                    videos[v["id"]].update(title=v["title"], sec=v["sec"], approx=False)
         except (ValueError, KeyError) as err:
             print(f"! could not read previous catalog: {err}", file=sys.stderr)
 
