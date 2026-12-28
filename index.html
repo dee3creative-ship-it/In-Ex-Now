@@ -1183,6 +1183,7 @@ body.chal .stage { grid-template-columns: minmax(0, 1fr); }
   }
   function paintFavStat() {
     const n = favs.length, mins = favs.reduce((m, f) => { const v = vid(f.id); return m + (v ? Math.round(v.sec / 60) : 0); }, 0);
+    $("favStat").hidden = !n && !favOrder.length;   // the empty state already says it
     $("favStat").textContent = !n ? "No favorites right now."
       : `${n === 1 ? "1 saved session" : n + " saved sessions"}` + (mins ? `, ${mins} min in all` : "");
   }
