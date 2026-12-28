@@ -3,7 +3,9 @@
 One page that pulls guided breathwork sessions from a handful of YouTube
 practitioners. Spin the wheel for a random pick, browse the library by
 teacher, length, intensity or what a session is good for, or follow the 30-day
-challenge. No feed, no scrolling.
+challenge. Tap the heart on any session to keep it under Favorites; favorites
+are saved by video id in that browser (`bw.favs` in localStorage), so they don't
+follow anyone to another device. No feed, no scrolling.
 
 ## How it works
 
